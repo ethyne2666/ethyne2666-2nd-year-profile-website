@@ -6,10 +6,14 @@ import ProjectsSection from "@/components/ProjectsSection";
 import SocialLinks from "@/components/SocialLinks";
 import Footer from "@/components/Footer";
 import NullLogic from "@/components/NullLogic";
+import EditorialSection from "@/components/EditorialSection";
 import Navbar from "@/components/Navbar";
 
 const Index = () => {
   useEffect(() => {
+    if (window.location.hash) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    }
     // Smooth scroll behavior
     //document.documentElement.style.scrollBehavior = 'smooth';
     
@@ -45,6 +49,7 @@ const Index = () => {
       <TechStackSection />
       <ProjectsSection />
       <NullLogic />
+      <EditorialSection />
       <SocialLinks />
       <Footer />
     </div>

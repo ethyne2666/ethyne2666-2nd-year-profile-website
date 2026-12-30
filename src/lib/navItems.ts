@@ -34,6 +34,11 @@ export const navItems = [
     href: "#tech-stack",
   },
   {
+    id: "blog",
+    label: "Blog",
+    href: "#blog",
+  },
+  {
     id: "contact",
     label: "Contact",
     href: "#social",

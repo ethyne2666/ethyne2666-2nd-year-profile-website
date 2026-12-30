@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Lenis from "lenis";
 
 import Index from "./pages/Index";
+import Article from "./pages/Article";
 import NotFound from "./pages/NotFound";
 import PlaygroundPage from "./lab/PlaygroundPage";
 import PageTransition from "./components/PageTransition";
@@ -47,6 +48,7 @@ const App = () => {
           <PageTransition>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/blog/:slug" element={<Article />} />
               <Route path="/playground" element={<PlaygroundPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
