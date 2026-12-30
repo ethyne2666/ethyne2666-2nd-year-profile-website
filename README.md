@@ -56,3 +56,7 @@ Optional responsive ad placements are available after the projects section and b
 Article content lives in `src/lib/articles.ts`. Add a unique slug and sections to publish a new article. The policy pages and shared stylesheet live in `public/`. Review the policies when data handling or services change.
 
 The app uses Vite, React Router, TypeScript, Tailwind CSS and Lucide. On Vercel, use the Vite preset with `npm run build` and output directory `dist`. The Vercel configuration supports direct navigation to app routes. Check the homepage, article routes, policy pages, ads.txt and the contact flow in a preview before merging.
+
+## Technology logos
+
+The carousel uses locally stored [Devicon](https://devicon.dev/) logos under the MIT license. The license is included in `public/logos/devicon/LICENSE`. Technology names and marks belong to their respective owners.
