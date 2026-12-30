@@ -45,10 +45,14 @@ The supplied publisher script is in the head of `index.html`. The publisher decl
 
 Earnings depend on eligible ad activity and traffic. Never click your own ads or ask visitors to click them. Set up payments and complete the verification steps shown in AdSense when eligible. [Payment thresholds](https://support.google.com/adsense/answer/1709871) vary by account currency.
 
+## Ethyne and ad placements
+
+The latest video cards use direct links from the Ethyne Videos tab. Update their IDs and titles in `src/lib/ethyneVideos.ts` when new uploads are published. The channel logo is in `src/assets/ethyne-logo.png`.
+
+Optional responsive ad placements are available after the projects section and before the blog. Create display ad units in AdSense and set `VITE_ADSENSE_PROJECTS_SLOT` and `VITE_ADSENSE_BLOG_SLOT` to their numeric slot IDs in Vercel. Rebuild after changing the values. Empty values leave the placements hidden. Review consent requirements and avoid placing ads near interactive controls.
+
 ## Content and deployment
 
 Article content lives in `src/lib/articles.ts`. Add a unique slug and sections to publish a new article. The policy pages and shared stylesheet live in `public/`. Review the policies when data handling or services change.
 
 The app uses Vite, React Router, TypeScript, Tailwind CSS and Lucide. On Vercel, use the Vite preset with `npm run build` and output directory `dist`. The Vercel configuration supports direct navigation to app routes. Check the homepage, article routes, policy pages, ads.txt and the contact flow in a preview before merging.
-
-YouTube topic cards open search results. Replace these with specific verified video URLs when available.

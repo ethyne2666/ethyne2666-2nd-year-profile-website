@@ -5,7 +5,9 @@ import TechStackSection from "@/components/TechStackSection";
 import ProjectsSection from "@/components/ProjectsSection";
 import SocialLinks from "@/components/SocialLinks";
 import Footer from "@/components/Footer";
-import NullLogic from "@/components/NullLogic";
+import EthyneSection from "@/components/EthyneSection";
+import AchievementsSection from "@/components/AchievementsSection";
+import AdPlacement from "@/components/AdPlacement";
 import EditorialSection from "@/components/EditorialSection";
 import Navbar from "@/components/Navbar";
 
@@ -48,7 +50,10 @@ const Index = () => {
       <AboutSection />
       <TechStackSection />
       <ProjectsSection />
-      <NullLogic />
+      <AdPlacement slot={import.meta.env.VITE_ADSENSE_PROJECTS_SLOT} />
+      <AchievementsSection />
+      <EthyneSection />
+      <AdPlacement slot={import.meta.env.VITE_ADSENSE_BLOG_SLOT} />
       <EditorialSection />
       <SocialLinks />
       <Footer />

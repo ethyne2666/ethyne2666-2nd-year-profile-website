@@ -20,7 +20,8 @@ const Footer = () => {
     { name: "About", href: "#about" },
     { name: "Tech Stack", href: "#tech-stack" },
     { name: "Projects", href: "#projects" },
-    { name: "NullLogic", href: "#nulllogic" },
+    { name: "Ethyne", href: "#ethyne" },
+    { name: "Achievements", href: "#achievements" },
     { name: "Blog", href: "#blog" },
     { name: "Contact", href: "#social" },
   ];

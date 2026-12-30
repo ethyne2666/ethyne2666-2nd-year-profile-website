@@ -16,9 +16,9 @@ export const navItems = [
     href: "#youtube",
     children: [
       {
-        id: "nulllogic",
-        label: "YouTube -NullLogic",
-        href: "#nulllogic",
+        id: "ethyne",
+        label: "YouTube - Ethyne",
+        href: "#ethyne",
       },
       {
         id: "bitsfacts",
@@ -32,6 +32,11 @@ export const navItems = [
     id: "Skills",
     label: "Tech Stack",
     href: "#tech-stack",
+  },
+  {
+    id: "achievements",
+    label: "Achievements",
+    href: "#achievements",
   },
   {
     id: "blog",

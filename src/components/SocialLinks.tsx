@@ -51,7 +51,7 @@ const socialLinks = [
   },
   {
     name: "YouTube",
-    description: "NullLogic and Bits&Facts",
+    description: "Ethyne and Bits&Facts",
     url: "https://www.youtube.com/@charankumar-c1c",
     icon: Youtube,
   },
