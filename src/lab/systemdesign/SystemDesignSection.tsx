@@ -30,7 +30,6 @@ export default function SystemDesignSection() {
   const open = ALL.find(d => d.slug === params.get("design"));
   const q = query.trim().toLowerCase();
   const products = useMemo(() => REAL_WORLD.filter(d => matches(d, q)), [q]);
-  const concepts = useMemo(() => DESIGNS.filter(d => matches(d, q)), [q]);
   if (open) return <DesignDetail key={open.slug} design={open} onBack={() => { setParams({}); window.scrollTo({ top: 0 }); }} />;
   return <div className="study-library">
     <div className="study-library-tools">
@@ -40,9 +39,7 @@ export default function SystemDesignSection() {
     {products.length > 0 && <section><h3>Product case studies</h3>
       <div className="study-cards">{products.map(d => <Card key={d.slug} design={d} />)}</div>
     </section>}
-    {concepts.length > 0 && <section><h3>Core concepts</h3>
-      <div className="study-cards">{concepts.map(d => <Card key={d.slug} design={d} />)}</div>
-    </section>}
-    {!products.length && !concepts.length && <p>No case studies match your search.</p>}
+    {!products.length && <p>No case studies match your search.</p>}
+    <p><a className="study-back" href="/system-design">Explore core system design concepts →</a></p>
   </div>;
 }

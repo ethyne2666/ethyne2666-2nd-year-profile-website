@@ -85,8 +85,6 @@ export function TopicArtwork({ topic, compact = false }: { topic: string; compac
     <svg viewBox="0 0 500 290" preserveAspectRatio="xMidYMid meet">
       <g fill="currentColor" opacity=".16">{Array.from({ length: 40 }, (_, i) => <circle key={i} cx={20 + (i % 10) * 51} cy={20 + Math.floor(i / 10) * 75} r="2" />)}</g>
       <Motif mode={v.mode} topic={topic} />
-      <path d="M24 250h452" stroke="currentColor" strokeWidth="1" opacity=".2" />
-      <text x="25" y="270" fontSize="10" fontWeight="700" letterSpacing="1.8" fill="currentColor" opacity=".75">ETHYNE · VISUAL NOTES</text>
       <path d={v.mode === "orbit" ? "M 110 155 Q 250 20 385 155" : v.mode === "layers" ? "M 120 95 L 240 146 L 350 197" : "M 78 158 H 416"} fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="5 5" opacity=".7" />
       {positions.map(([x, y], i) => { const Icon = symbols[v.steps[i]] ?? CircleHelp; return <g key={i}>
         <rect x={x - 34} y={y - 19} width="92" height="62" rx="13" fill="#fff" stroke="currentColor" strokeWidth="1.7" />

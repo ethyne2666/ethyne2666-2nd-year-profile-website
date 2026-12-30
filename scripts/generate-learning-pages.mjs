@@ -13,7 +13,7 @@ try {
   const { StudyIndex, BlogIndex, StudyPage, BlogPage } = await server.ssrLoadModule("/src/learning/StaticPages.tsx");
   if (new Set(pagePaths).size !== pagePaths.length) throw new Error("Duplicate learning URL");
   const pages = [
-    { path: "/system-design", title: "System Design Case Studies", description: "Explore system design case studies with architecture, capacity estimates, UML and entity models.", component: StudyIndex },
+    { path: "/system-design", title: "System Design Case Studies", description: "Explore core system design concepts with architecture, capacity estimates, UML and entity models.", component: StudyIndex },
     { path: "/blog", title: "Technical Blog", description: "Practical engineering articles on Java, Spring Boot, system design, databases and deployment.", component: BlogIndex },
     ...studies.map(item => ({ path: item.path, title: item.title, description: item.description, component: StudyPage, props: { item, slot }, article: true })),
     ...posts.map(item => ({ path: item.path, title: item.title, description: item.summary, component: BlogPage, props: { item, slot }, article: true })),
@@ -38,6 +38,7 @@ try {
 <meta property="og:url" content="${escape(canonical)}"><meta property="og:image" content="${SITE}/learning-art/ethyne-social.png">
 <meta property="og:image:alt" content="Ethyne engineering notes and designs"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>${ads}
+${page.article ? '<script type="module">import { bindReadingNavigation } from "/reading-navigation.js"; bindReadingNavigation();</script>' : ""}
 </head><body>${body}</body></html>`;
     const file = path.join("dist", page.path.slice(1) + ".html");
     await mkdir(path.dirname(file), { recursive: true });

@@ -9,10 +9,7 @@ const links: { id: Area; label: string; href: string }[] = [
 ];
 
 function Mark() {
-  return <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
-    <rect width="36" height="36" rx="10" fill="#253b80" />
-    <path d="M10 9h17l-3 4H14v3h11l-3 4h-8v3h13l-3 4H10z" fill="#fff" />
-  </svg>;
+  return <img className="ethyne-mark" src="/ethyne-mark.png" alt="" width="36" height="36" />;
 }
 
 export function EthyneHeader({ active }: { active: Area }) {
@@ -28,7 +25,7 @@ export function EthyneFooter() {
   return <footer className="ethyne-footer"><div className="ethyne-footer-inner">
     <div><a className="ethyne-brand" href="/"><Mark /><span>Ethyne</span></a><p>Engineering notes and architecture case studies.</p></div>
     <nav aria-label="Footer navigation">{links.map(l => <a key={l.id} href={l.href}>{l.label}</a>)}
-      <a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/image-credits.html">Image credits</a>
+      <a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/image-credits.html">Image credits</a>
     </nav>
   </div></footer>;
 }
