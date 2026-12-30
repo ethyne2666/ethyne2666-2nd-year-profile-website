@@ -1,8 +1,10 @@
-  {
-    "rewrites": [
-      {
-        "source": "/(.*)",
-        "destination": "/"
-      }
-    ]
-  }
+{
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "^/system-design/?$", "dest": "/system-design.html" },
+    { "src": "^/system-design/([^/]+)/?$", "dest": "/system-design/$1.html" },
+    { "src": "^/blog/?$", "dest": "/blog.html" },
+    { "src": "^/blog/([^/]+)/?$", "dest": "/blog/$1.html" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
+}

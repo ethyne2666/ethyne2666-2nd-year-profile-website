@@ -1,0 +1,22 @@
+import { useEffect } from "react";
+import { useParams } from "react-router-dom";
+import NotFound from "../pages/NotFound";
+import { BlogIndex, BlogPage, StudyIndex, StudyPage } from "./StaticPages";
+import { posts, studies } from "./catalog";
+
+export default function LearningRoute({ kind }: { kind: "blog" | "system-design" }) {
+  const { slug } = useParams();
+  const study = kind === "system-design" ? studies.find(s => s.path === "/system-design/" + slug) : undefined;
+  const post = kind === "blog" ? posts.find(p => p.slug === slug) : undefined;
+  const title = study?.title ?? post?.title ?? (kind === "blog" ? "Technical Blog" : "System Design Case Studies");
+  useEffect(() => {
+    const previous = document.title;
+    document.title = title + " | Charan Kumar";
+    window.scrollTo(0, 0);
+    return () => { document.title = previous; };
+  }, [title]);
+  if (slug && !study && !post) return <NotFound />;
+  return <><link rel="stylesheet" href="/learning-hub.css" />
+    {study ? <StudyPage item={study} /> : post ? <BlogPage item={post} /> : kind === "blog" ? <BlogIndex /> : <StudyIndex />}
+  </>;
+}
