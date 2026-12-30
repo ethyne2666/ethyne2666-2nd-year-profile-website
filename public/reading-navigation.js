@@ -19,8 +19,8 @@ export function bindReadingNavigation() {
       if (link.dataset.readingTarget === current?.id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
-    const active = document.querySelector('.learn-sidebar > .learn-toc [aria-current="location"]');
-    const panel = active?.closest(".learn-toc");
+    const active = document.querySelector('.doc-rail [aria-current="location"]');
+    const panel = active?.closest(".doc-panel");
     if (panel?.clientHeight) {
       const linkBox = active.getBoundingClientRect();
       const panelBox = panel.getBoundingClientRect();

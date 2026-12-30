@@ -6,6 +6,7 @@ const doc = (label: string, href: string, logo: string): DocLink => ({ label, hr
 
 const java = doc("Java API", "https://docs.oracle.com/en/java/javase/21/docs/api/", dev("java"));
 const spring = doc("Spring Boot", "https://docs.spring.io/spring-boot/", dev("spring"));
+const springCore = doc("Spring Framework", "https://docs.spring.io/spring-framework/reference/index.html", dev("spring"));
 const docker = doc("Docker Docs", "https://docs.docker.com/", dev("docker"));
 const postgres = doc("PostgreSQL", "https://www.postgresql.org/docs/current/", dev("postgresql"));
 const react = doc("React", "https://react.dev/learn", dev("react"));
@@ -20,7 +21,7 @@ const redis = doc("Redis", "https://redis.io/docs/latest/", brand("redis"));
 export const postDocs: Record<string, DocLink[]> = {
   "java-collections-guide": [java],
   "java-streams-explained": [java],
-  "spring-boot-microservices": [spring, java, kafka],
+  "spring-boot-microservices": [spring, springCore, java, kafka],
   "docker-for-beginners": [docker, postgres],
   "dsa-arrays-hash-maps": [java],
   "system-design-fundamentals": [redis, postgres, kafka],

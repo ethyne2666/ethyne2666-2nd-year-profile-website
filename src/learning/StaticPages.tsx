@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { posts, studies, UPDATED } from "./catalog";
 import { postBody } from "./markdown";
+import { overviews } from "./overviews";
 import { postDocs, libraryDocs, studyDocs, type DocLink } from "./docs";
 import { EthyneHeader, EthyneFooter } from "./EthyneChrome";
 import { LearningHero, TopicArtwork } from "./TopicArtwork";
@@ -55,7 +56,15 @@ export function BlogIndex() {
     <section><h2>Explore system designs</h2><p><a href="/system-design">Browse architecture case studies →</a></p></section>
   </Shell>;
 }
-function Toc({ entries, area, title, product = false }: { entries: [string, string][]; area: "blog" | "system-design"; title: string; product?: boolean }) {
+type Group = { title: string; items: [string, string][] };
+function groups(area: "blog" | "system-design"): Group[] {
+  if (area === "system-design") return [
+    { title: "Core concepts", items: studies.filter(s => s.design.chapter !== undefined).map(s => [s.path, s.design.title]) },
+    { title: "Product case studies", items: studies.filter(s => s.design.chapter === undefined).map(s => [s.path, s.design.title]) },
+  ];
+  return [...new Set(posts.map(p => p.category as string))].map(category => ({ title: category, items: posts.filter(p => p.category === category).map(p => [p.path, p.title.split(":")[0]]) }));
+}
+function DocLayout({ area, current, entries, children }: { area: "blog" | "system-design"; current: string; entries: [string, string][]; children: React.ReactNode }) {
   useEffect(() => {
     let cleanup: (() => void) | undefined;
     let cancelled = false;
@@ -64,29 +73,30 @@ function Toc({ entries, area, title, product = false }: { entries: [string, stri
       if (!cancelled) cleanup = module.bindReadingNavigation();
     });
     return () => { cancelled = true; cleanup?.(); };
-  }, []);
-  const contents = <><a className="learn-toc-back" href={product ? "/playground" : `/${area}`}>← {product ? "Playground" : area === "blog" ? "Technical Blog" : "System Designs"}</a>
-    <strong className="learn-toc-title">{title}</strong><span className="learn-toc-label">On this page</span>
-    <nav aria-label="Table of contents">{entries.map(([id, heading]) => <a key={id} data-reading-target={id} href={`#${id}`}>{heading}</a>)}</nav>
-    <div className="learn-toc-more"><a href="/blog">All articles</a><a href="/system-design">System designs</a><a href="/playground">Playground</a></div></>;
-  return <aside className="learn-sidebar"><div className="learn-toc">{contents}</div>
-    <details className="learn-toc-mobile"><summary>On this page</summary><div className="learn-toc">{contents}</div></details></aside>;
+  }, [current]);
+  const tree = <><p className="doc-label">{area === "blog" ? "Technical blog" : "System design"}</p><nav aria-label="All guides">
+    {groups(area).map(g => <details key={g.title} open={g.items.some(([href]) => href === current) || area === "system-design"}><summary>{g.title}</summary>
+      <ul>{g.items.map(([href, label]) => <li key={href}><a href={href} aria-current={href === current ? "page" : undefined}>{label}</a></li>)}</ul></details>)}
+  </nav></>;
+  const toc = <><p className="doc-label">On this page</p><nav aria-label="Table of contents">{entries.map(([id, heading]) => <a key={id} data-reading-target={id} href={`#${id}`}>{heading}</a>)}</nav></>;
+  return <div className="learn-reading">
+    <aside className="learn-sidebar">
+      <div className="doc-panel" data-lenis-prevent>{tree}</div>
+      <details className="doc-mobile"><summary>Browse guides and sections</summary><div className="doc-panel" data-lenis-prevent><div className="doc-inline-toc">{toc}</div>{tree}</div></details>
+    </aside>
+    <article>{children}<Pager area={area} current={current} /></article>
+    <div className="doc-rail"><div className="doc-panel" data-lenis-prevent>{toc}</div></div>
+  </div>;
+}
+function Pager({ area, current }: { area: "blog" | "system-design"; current: string }) {
+  const all = groups(area).flatMap(g => g.items);
+  const i = all.findIndex(([href]) => href === current);
+  return <nav className="doc-pager" aria-label="Previous and next">
+    {i > 0 && <a href={all[i - 1][0]}><small>← Previous</small>{all[i - 1][1]}</a>}
+    {i < all.length - 1 && <a className="next" href={all[i + 1][0]}><small>Next →</small>{all[i + 1][1]}</a>}
+  </nav>;
 }
 const fmt = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 }).format(n);
-const problems: Record<string, string> = {
-  "docker-for-beginners": "How can a team run the same application and its dependencies consistently across development and deployment?",
-  "java-collections-guide": "How should a Java program store, look up and deduplicate groups of objects?",
-  "java-streams-explained": "How can a collection be filtered and transformed into useful results with clear, testable operations?",
-  "spring-boot-microservices": "How can a growing application divide responsibilities into independently deployable services?",
-  "dsa-arrays-hash-maps": "How do we choose between indexed storage and fast key-based lookups?",
-  "system-design-fundamentals": "How do requirements and traffic estimates influence an architecture before implementation begins?",
-  "github-vercel-deployment": "How can a team turn a source-code change into a deployed website reliably?",
-  "database-indexes-explained": "How can a database find matching rows efficiently as a table grows?",
-  "message-queues-explained": "How can producers and consumers exchange work when their processing speeds differ?",
-  "react-state": "How does a React interface stay in sync with changing application data?",
-  "responsive-layouts": "How can a layout remain usable across phones, tablets and desktop screens?",
-  "vite-deployment": "How can a Vite application be built and served reliably on a hosting platform?",
-};
 function UmlDiagram({ item }: { item: Study }) {
   const models = item.study.models;
   const positions = new Map(models.map((m, i) => [m.name, { x: 18 + (i % 3) * 294, y: 20 + Math.floor(i / 3) * 104 }]));
@@ -110,7 +120,7 @@ export function StudyPage({ item, slot }: { item: Study; slot?: string }) {
   const { study, design, requirements } = item;
   const entries: [string, string][] = [["requirements", "Requirements"], ["capacity", "Capacity planning"], ["architecture", "Architecture"], ["classes", "UML associations"], ["entities", "Entity catalog"], ["interfaces", "Interfaces"], ["patterns", "Design patterns"], ["further-reading", "Further reading"], ["related", "Related studies"]];
   const product = design.chapter === undefined;
-  return <Shell active={product ? "playground" : "system-design"} document><div className="learn-reading"><Toc entries={entries} area="system-design" title={`${design.title} System Design`} product={product} /><article>
+  return <Shell active={product ? "playground" : "system-design"} document><DocLayout area="system-design" current={item.path} entries={entries}>
       <LearningHero topic={design.slug} label={<><a href={product ? "/playground" : "/system-design"}>{product ? "Playground" : "System designs"}</a> / Case study</>} title={item.title} description={item.description}>
         <p className="ethyne-byline">Engineering notes by Charan Kumar</p></LearningHero>
       <section id="requirements"><h2>Requirements</h2><h3>Functional</h3>
@@ -145,20 +155,21 @@ export function StudyPage({ item, slot }: { item: Study; slot?: string }) {
       </section>
       <section id="related"><h2>Related studies</h2><ul>{studies.filter(s => s.path !== item.path && (s.design.chapter === undefined) === (design.chapter === undefined)).slice(0, 5).map(s => <li key={s.path}><a href={s.path}>{s.design.title} System Design</a></li>)}</ul>
         <p><a href={product ? "/playground" : "/system-design"}>{product ? "All product case studies" : "All core concepts"} →</a></p></section>
-    </article></div>
+    </DocLayout>
   </Shell>;
 }
 export function BlogPage({ item, slot }: { item: Post; slot?: string }) {
   const { sections, minutes } = postBody(item.slug);
-  return <Shell active="blog" document><div className="learn-reading"><Toc area="blog" title={item.title} entries={[
-      ["problem", "Problem and overview"],
+  const intro = overviews[item.slug];
+  return <Shell active="blog" document><DocLayout area="blog" current={item.path} entries={[
+      ["overview", "Overview"],
       ...sections.map((s): [string, string] => [s.id, s.heading]),
       ["documentation", "Official documentation"],
       ["related", "More technical notes"],
-    ]} />
-      <article><LearningHero topic={item.slug} label={<><a href="/blog">Blog</a> / {item.category}</>} title={item.title} description={item.summary}>
+    ]}>
+      <LearningHero topic={item.slug} label={<><a href="/blog">Blog</a> / {item.category}</>} title={item.title} description={item.summary}>
         <p className="ethyne-byline">By Charan Kumar · {minutes} min read · Updated <time dateTime={UPDATED}>30 December 2026</time></p></LearningHero>
-      <section id="problem"><h2>Problem and overview</h2><p>{problems[item.slug] ?? item.summary}</p></section>
+      <section id="overview"><h2>Overview</h2><p>{intro.text}</p><h3>What you will learn</h3><ul>{intro.learn.map(t => <li key={t}>{t}</li>)}</ul></section>
       {sections.map((s, i) => <React.Fragment key={s.id}>
         <section id={s.id}><h2>{s.heading}</h2><div className="prose" dangerouslySetInnerHTML={{ __html: s.html }} /></section>
         {i === 1 && <Ad slot={slot} />}
@@ -166,6 +177,9 @@ export function BlogPage({ item, slot }: { item: Post; slot?: string }) {
         <section id="documentation"><h2>Official documentation</h2><p>Check the current reference before using these examples in production.</p><DocLinks links={postDocs[item.slug] ?? []} /></section>
         <section id="related"><h2>More technical notes</h2><div className="learn-grid">{[...posts.filter(p => p.category === item.category && p.path !== item.path), ...posts.filter(p => p.category !== item.category)].slice(0, 3).map(p => <PostCard key={p.path} item={p} />)}</div>
           <p><a href="/blog">All blog posts →</a> · <a href="/system-design">System designs →</a></p></section>
-      </article></div>
+    </DocLayout>
   </Shell>;
+}
+export function LegalPage({ html }: { html: string }) {
+  return <><EthyneHeader active="legal" /><main className="learn-frame"><article className="legal" dangerouslySetInnerHTML={{ __html: html }} /></main><EthyneFooter /></>;
 }
