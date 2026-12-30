@@ -1,177 +1,122 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Info, Pause, Play, X } from "lucide-react";
+import { useEffect } from "react";
+import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import type { Design } from "./designs";
-import FlowDiagram from "./FlowDiagram";
-import { Base62Visual, RingVisual, SnowflakeVisual, TokenBucketVisual } from "./visuals";
+import { STUDY_FLOWS, STUDY_PLANS, type StudyPlan } from "./studyPlans";
+import { studyTheme } from "./studyTheme";
+import "./study.css";
 
-const VISUALS = {
-  base62: Base62Visual,
-  tokenBucket: TokenBucketVisual,
-  ring: RingVisual,
-  snowflake: SnowflakeVisual,
-} as const;
+const compact = (n: number) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(n);
+const rate = (n: number) => new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(n);
+const bytes = (n: number) => {
+  const units = ["B", "KB", "MB", "GB", "TB", "PB", "EB"];
+  let i = 0;
+  while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
+  return rate(n) + " " + units[i];
+};
 
-const Section = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <motion.section
-    initial={{ opacity: 0, y: 14 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: "-40px" }}
-    transition={{ duration: 0.4 }}
-    className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6"
-  >
-    <p className="mb-4 font-mono text-xs uppercase tracking-[0.22em] text-neutral-500">{label}</p>
+function StudySection({ title, children }: { title: string; children: React.ReactNode }) {
+  return <section className="sd-section">
+    <h3 className="sd-section-title">{title}</h3>
     {children}
-  </motion.section>
-);
+  </section>;
+}
+
+function Estimation({ sizing }: { sizing: StudyPlan["sizing"] }) {
+  const daily = sizing.users * sizing.actions;
+  const average = daily / 86400;
+  const metrics = [
+    ["Daily operations", compact(daily)],
+    ["Average operations/s", rate(average)],
+    ["Peak operations/s", rate(average * sizing.peak)],
+    ["Raw retained data", bytes(daily * sizing.bytes * sizing.days)],
+  ];
+  return <>
+    <p className="sd-muted">Illustrative assumptions for a design exercise. These figures are not product telemetry.</p>
+    <div className="sd-assumptions">
+      {[
+        ["Daily users", compact(sizing.users)],
+        ["Operations per user/day", compact(sizing.actions)],
+        ["Bytes per operation", bytes(sizing.bytes)],
+        ["Retention", sizing.days + " days"],
+        ["Peak factor", sizing.peak + "×"],
+      ].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}
+    </div>
+    <div className="sd-metrics">{metrics.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+    <p className="sd-note">Daily operations = users × operations per user. Average rate = daily operations ÷ 86,400. Peak rate = average × peak factor. Storage = daily operations × bytes × retention days, before replication or compression.</p>
+  </>;
+}
+
+function ClassView({ plan }: { plan: StudyPlan }) {
+  return <>
+    <p className="sd-muted">Conceptual UML classes for this example. The relationships describe the model used in the walkthrough.</p>
+    <div className="sd-class-grid">
+      {plan.entities.map(entity => <div className="sd-class" key={entity.name}>
+        <div className="sd-class-title"><span>«entity»</span><strong>{entity.name}</strong></div>
+        <ul>{entity.fields.map(field => <li key={field}>{field}</li>)}</ul>
+      </div>)}
+    </div>
+    <div className="sd-relations" aria-label="Class relationships">
+      {plan.relations.map(relation => <span key={relation}>{relation}</span>)}
+    </div>
+    <h4 className="sd-subtitle">Entity tables</h4>
+    <div className="sd-table-grid">
+      {plan.entities.map(entity => <table className="sd-table" key={entity.name}>
+        <caption>{entity.name}</caption>
+        <thead><tr><th scope="col">Field</th><th scope="col">Type</th></tr></thead>
+        <tbody>{entity.fields.map(field => {
+          const [name, ...type] = field.split(":");
+          return <tr key={field}><td>{name}</td><td>{type.join(":").trim() || "—"}</td></tr>;
+        })}</tbody>
+      </table>)}
+    </div>
+  </>;
+}
 
 const DesignDetail = ({ design, onBack }: { design: Design; onBack: () => void }) => {
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const total = design.steps.length;
-  const Visual = design.visual ? VISUALS[design.visual] : null;
-  const isRealWorld = design.chapter === undefined;
-
+  const plan = STUDY_PLANS[design.slug];
+  const flows = STUDY_FLOWS[design.slug] ?? [];
   useEffect(() => { window.scrollTo({ top: 0 }); }, [design.slug]);
 
-  // auto-advance; longer paths get more time. Depending on `step` restarts the timer after a manual click.
-  useEffect(() => {
-    if (!playing) return;
-    const ms = Math.max(4800, (design.steps[step].path.length - 1) * 750 + 2200);
-    const t = setTimeout(() => setStep((s) => (s + 1) % total), ms);
-    return () => clearTimeout(t);
-  }, [playing, step, total, design]);
-
-  const go = (i: number) => setStep((i + total) % total);
-
-  return (
-    <div className="space-y-5">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-2 font-mono text-xs text-neutral-600 transition hover:text-neutral-950"
-      >
-        <ArrowLeft size={14} /> all designs
-      </button>
-
-      {/* header */}
-      <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-7">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-neutral-950 px-3 py-1 font-mono text-[11px] font-semibold text-white">
-            {isRealWorld ? "real-world system" : `chapter ${design.chapter}`}
-          </span>
-          {design.tags.map((t) => (
-            <span key={t} className="rounded-full border border-neutral-200 px-3 py-1 font-mono text-[11px] text-neutral-600">{t}</span>
-          ))}
-        </div>
-        <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">{design.title}</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600 sm:text-base">{design.tagline}</p>
-        <ul className="mt-5 grid gap-2 sm:grid-cols-3">
-          {design.requirements.map((r) => (
-            <li key={r} className="flex gap-2 rounded-xl bg-neutral-50 p-3 text-xs leading-5 text-neutral-700">
-              <Check size={14} className="mt-0.5 shrink-0 text-neutral-950" /> {r}
-            </li>
-          ))}
-        </ul>
-        {isRealWorld && (
-          <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-neutral-500">
-            <Info size={14} className="mt-0.5 shrink-0" />
-            A simplified view built from public talks and common design patterns. The real internals are far bigger and differ in detail.
-          </p>
-        )}
+  return <article className="sd-page" style={studyTheme(design.slug)}>
+    <button type="button" className="sd-back" onClick={onBack}><ArrowLeft size={16} /> All designs</button>
+    <header className="sd-detail-header">
+      <p className="sd-eyebrow">{design.chapter === undefined ? "Product case study" : "System design study"}</p>
+      <h2>{design.title}</h2>
+      <p>{design.tagline}</p>
+      <div className="sd-tags">{design.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+    </header>
+    {plan ? <>
+      <div className="sd-requirements">
+        <StudySection title="Functional requirements">
+          <ul className="sd-list">{plan.functional.map(item => <li key={item}>{item}</li>)}</ul>
+        </StudySection>
+        <StudySection title="Non-functional requirements">
+          <ul className="sd-list">{plan.quality.map(item => <li key={item}>{item}</li>)}</ul>
+        </StudySection>
       </div>
-
-      {/* animated flow */}
-      <Section label="how it works, step by step">
-        <FlowDiagram nodes={design.nodes} steps={design.steps} step={step} slug={design.slug} />
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5">
-            {design.steps.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Step ${i + 1}`}
-                onClick={() => go(i)}
-                className={`h-2.5 rounded-full transition-all ${i === step ? "w-7 bg-neutral-950" : "w-2.5 bg-neutral-300 hover:bg-neutral-500"}`}
-              />
-            ))}
-          </div>
-          <div className="flex items-center gap-2">
-            <button type="button" aria-label="Previous step" onClick={() => go(step - 1)} className="rounded-lg border border-neutral-300 p-2 hover:border-neutral-950"><ChevronLeft size={16} /></button>
-            <button type="button" onClick={() => setPlaying((p) => !p)} className="inline-flex items-center gap-2 rounded-lg bg-neutral-950 px-4 py-2 font-mono text-xs font-semibold text-white hover:bg-neutral-800">
-              {playing ? <><Pause size={13} /> Pause</> : <><Play size={13} /> Play</>}
-            </button>
-            <button type="button" aria-label="Next step" onClick={() => go(step + 1)} className="rounded-lg border border-neutral-300 p-2 hover:border-neutral-950"><ChevronRight size={16} /></button>
-          </div>
-        </div>
-
-        <div className="mt-4 min-h-[120px] rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-          <AnimatePresence mode="wait">
-            <motion.div key={`${design.slug}-${step}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-neutral-500">step {step + 1} of {total}</p>
-              <h3 className="mt-1 text-lg font-bold tracking-tight">{design.steps[step].title}</h3>
-              <p className="mt-1 text-sm leading-6 text-neutral-600">{design.steps[step].text}</p>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </Section>
-
-      {Visual && (
-        <Section label="try it yourself">
-          <Visual />
-        </Section>
-      )}
-
-      <Section label="key ideas">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {design.ideas.map((idea, i) => (
-            <div key={idea.title} className="rounded-xl border border-neutral-200 p-4">
-              <span className="font-mono text-xs font-bold text-neutral-400">{String(i + 1).padStart(2, "0")}</span>
-              <h4 className="mt-1 font-bold tracking-tight">{idea.title}</h4>
-              <p className="mt-1 text-sm leading-6 text-neutral-600">{idea.text}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section label="trade-offs">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <ul className="space-y-2">
-            {design.good.map((g) => (
-              <li key={g} className="flex gap-2 text-sm leading-6 text-neutral-700"><Check size={16} className="mt-1 shrink-0 text-neutral-950" /> {g}</li>
-            ))}
-          </ul>
-          <ul className="space-y-2">
-            {design.bad.map((b) => (
-              <li key={b} className="flex gap-2 text-sm leading-6 text-neutral-700"><X size={16} className="mt-1 shrink-0 text-neutral-400" /> {b}</li>
-            ))}
-          </ul>
-        </div>
-      </Section>
-
-      <Section label={isRealWorld ? "tech at a glance" : "numbers worth remembering"}>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {design.numbers.map((nm) => (
-            <div key={nm.label + nm.value} className="rounded-xl bg-neutral-950 p-4 text-white">
-              <p className="break-words text-lg font-bold sm:text-xl">{nm.value}</p>
-              <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-neutral-400">{nm.label}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {!isRealWorld && (
-        <p className="px-1 text-center text-xs leading-5 text-neutral-500">
-          Concepts follow the chapters of{" "}
-          <a className="underline underline-offset-2 hover:text-neutral-950" href="https://github.com/liquidslr/system-design-notes" target="_blank" rel="noreferrer">
-            liquidslr/system-design-notes
-          </a>
-          , rewritten and animated in my own words.
-        </p>
-      )}
-    </div>
-  );
+      <StudySection title="Back-of-the-envelope estimation"><Estimation sizing={plan.sizing} /></StudySection>
+      <StudySection title="Architecture and request flow">
+        <p className="sd-muted">Static, simplified paths through the proposed components.</p>
+        <div className="sd-flows">{flows.map((flow, index) => <div className="sd-flow" key={index}>
+          {flow.map((node, i) => <span className="sd-hop" key={node}>
+            {i > 0 && <ArrowRight size={16} aria-hidden="true" />}
+            <span className="sd-node">{node}</span>
+          </span>)}
+        </div>)}</div>
+      </StudySection>
+      <StudySection title="Class diagram and entities"><ClassView plan={plan} /></StudySection>
+    </> : <StudySection title="Requirements">
+      <ul className="sd-list">{design.requirements.map(item => <li key={item}>{item}</li>)}</ul>
+      <p className="sd-note">Additional study models are not available for this entry.</p>
+    </StudySection>}
+    <StudySection title="Design trade-offs">
+      <div className="sd-requirements">
+        <div><h4 className="sd-subtitle">Benefits</h4><ul className="sd-list">{design.good.map(item => <li key={item}>{item}</li>)}</ul></div>
+        <div><h4 className="sd-subtitle">Limitations</h4><ul className="sd-list">{design.bad.map(item => <li key={item}>{item}</li>)}</ul></div>
+      </div>
+    </StudySection>
+    <p className="sd-note">Illustrative study design. Product internals may differ. Reference framework from <a href="https://github.com/liquidslr/system-design-notes" target="_blank" rel="noreferrer">system-design-notes <ExternalLink size={12} /></a>.</p>
+  </article>;
 };
 
 export default DesignDetail;
