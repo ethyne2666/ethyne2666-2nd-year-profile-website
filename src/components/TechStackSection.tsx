@@ -1,299 +1,186 @@
-type TechItem = {
-  name: string;
-  icon: string;
-  description: string;
-};
+import { useEffect, useRef, useState } from "react";
+import "./TechStackSection.css";
 
-type TechCategory = {
-  title: string;
-  description: string;
-  items: TechItem[];
-};
+type TechItem = { name: string; icon: string; featured?: boolean };
+type Category = { title: string; description: string; items: TechItem[] };
 
-const simpleIcon = (slug: string) =>
-  `https://cdn.simpleicons.org/${slug}`;
+const icon = (name: string) => `/logos/devicon/${name}-original.svg`;
+const item = (name: string, logo: string, featured = false): TechItem => ({
+  name, icon: icon(logo), featured,
+});
 
-const categories: TechCategory[] = [
+const categories: Category[] = [
   {
     title: "Languages",
-    description: "Programming and markup",
+    description: "Programming languages, markup and styling",
     items: [
-      {
-        name: "Python",
-        icon: simpleIcon("python"),
-        description: "Automation, scripting, Django",
-      },
-      {
-        name: "JavaScript",
-        icon: simpleIcon("javascript"),
-        description: "Web and server-side development",
-      },
-      {
-        name: "TypeScript",
-        icon: simpleIcon("typescript"),
-        description: "Typed JavaScript applications",
-      },
-      {
-        name: "Java",
-        icon: simpleIcon("java"),
-        description: "Spring Boot applications",
-      },
-      {
-        name: "C / C++",
-        icon: simpleIcon("cplusplus"),
-        description: "Embedded systems and programming",
-      },
-      {
-        name: "HTML5",
-        icon: simpleIcon("html5"),
-        description: "Semantic web markup",
-      },
-      {
-        name: "CSS3",
-        icon: simpleIcon("css3"),
-        description: "Responsive layouts and styling",
-      },
-      {
-        name: "YAML",
-        icon: simpleIcon("yaml"),
-        description: "Configuration and automation",
-      },
-    ],
-  },
-  {
-    title: "Frontend",
-    description: "Interfaces and user experiences",
-    items: [
-      {
-        name: "React",
-        icon: simpleIcon("react"),
-        description: "Components, hooks, and interfaces",
-      },
-      {
-        name: "Next.js",
-        icon: simpleIcon("nextdotjs"),
-        description: "React applications and routing",
-      },
-      {
-        name: "Tailwind CSS",
-        icon: simpleIcon("tailwindcss"),
-        description: "Utility-first styling",
-      },
-      {
-        name: "TypeScript",
-        icon: simpleIcon("typescript"),
-        description: "Typed frontend development",
-      },
-      {
-        name: "Figma",
-        icon: simpleIcon("figma"),
-        description: "Interface design and prototyping",
-      },
+      item("Java", "java", true), item("TypeScript", "typescript"),
+      item("JavaScript", "javascript"), item("C / C++", "cplusplus"),
+      item("HTML5", "html5"), item("CSS3", "css3"), item("YAML", "yaml"),
     ],
   },
   {
     title: "Backend",
-    description: "APIs, services, and authentication",
+    description: "Services, APIs and server-side development",
     items: [
-      {
-        name: "Node.js",
-        icon: simpleIcon("nodedotjs"),
-        description: "Server-side JavaScript",
-      },
-      {
-        name: "Express",
-        icon: simpleIcon("express"),
-        description: "Web servers and REST APIs",
-      },
-      {
-        name: "Django",
-        icon: simpleIcon("django"),
-        description: "Python web applications",
-      },
-      {
-        name: "Spring Boot",
-        icon: simpleIcon("springboot"),
-        description: "Java services and REST APIs",
-      },
-      {
-        name: "JWT",
-        icon: simpleIcon("jsonwebtokens"),
-        description: "Token-based authentication",
-      },
-      {
-        name: "Nginx",
-        icon: simpleIcon("nginx"),
-        description: "Reverse proxy and web server",
-      },
+      item("Spring Boot", "spring", true), item("Node.js", "nodejs"),
+      item("Express", "express"), item("Nginx", "nginx"),
+      { name: "JWT", icon: "/logos/jwt.png" },
+    ],
+  },
+  {
+    title: "Frontend",
+    description: "Interfaces and responsive web experiences",
+    items: [
+      item("React", "react"), item("Next.js", "nextjs"),
+      item("Tailwind CSS", "tailwindcss"), item("TypeScript", "typescript"),
+      item("CSS3", "css3"),
     ],
   },
   {
     title: "Databases",
     description: "Data storage and caching",
     items: [
-      {
-        name: "MongoDB",
-        icon: simpleIcon("mongodb"),
-        description: "Document database",
-      },
-      {
-        name: "PostgreSQL",
-        icon: simpleIcon("postgresql"),
-        description: "Relational database",
-      },
-      {
-        name: "MySQL",
-        icon: simpleIcon("mysql"),
-        description: "Relational database",
-      },
-      {
-        name: "Redis",
-        icon: simpleIcon("redis"),
-        description: "Caching and data structures",
-      },
+      item("PostgreSQL", "postgresql"), item("MongoDB", "mongodb"),
+      item("MySQL", "mysql"), item("Redis", "redis"),
     ],
   },
   {
     title: "DevOps & Tools",
-    description: "Development, deployment, and operations",
+    description: "Development, deployment and operations",
     items: [
-      {
-        name: "Docker",
-        icon: simpleIcon("docker"),
-        description: "Containers and Compose",
-      },
-      {
-        name: "AWS",
-        icon: simpleIcon("amazonaws"),
-        description: "Cloud infrastructure",
-      },
-      {
-        name: "Git",
-        icon: simpleIcon("git"),
-        description: "Version control",
-      },
-      {
-        name: "GitHub",
-        icon: simpleIcon("github"),
-        description: "Repositories and collaboration",
-      },
-      {
-        name: "Vercel",
-        icon: simpleIcon("vercel"),
-        description: "Web application deployment",
-      },
-      {
-        name: "Linux",
-        icon: simpleIcon("linux"),
-        description: "Command line and system tools",
-      },
-      {
-        name: "Sentry",
-        icon: simpleIcon("sentry"),
-        description: "Error monitoring",
-      },
-      {
-        name: "Postman",
-        icon: simpleIcon("postman"),
-        description: "API testing",
-      },
+      item("Docker", "docker"), { name: "AWS EC2", icon: "/logos/ec2.png" },
+      item("Git", "git"), item("GitHub", "github"), item("Vercel", "vercel"),
+      item("Linux", "linux"), item("Sentry", "sentry"), item("Postman", "postman"),
     ],
   },
 ];
 
-const TechStackSection = () => {
+function TechRibbon({ category, playing }: { category: Category; playing: boolean }) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const hovering = useRef(false);
+
+  useEffect(() => {
+    const frame = viewport.current;
+    const rail = track.current;
+    if (!frame || !rail || !playing) return;
+
+    let width = 0;
+    let viewportWidth = 0;
+    let cards: { element: HTMLElement; center: number }[] = [];
+    let phase = 0;
+    let last = 0;
+    let request = 0;
+    let visible = true;
+
+    const measure = () => {
+      const groups = Array.from(rail.querySelectorAll<HTMLElement>(".tech-ribbon__group"));
+      width = groups[0]?.offsetWidth || 0;
+      viewportWidth = frame.clientWidth;
+      cards = groups.flatMap((group, groupIndex) =>
+        Array.from(group.querySelectorAll<HTMLElement>(".tech-ribbon__card")).map(element => ({
+          element,
+          center: groupIndex * width + element.offsetLeft + element.offsetWidth / 2,
+        }))
+      );
+      if (width) phase %= width;
+    };
+    const resize = new ResizeObserver(measure);
+    resize.observe(frame);
+    if (rail.firstElementChild) resize.observe(rail.firstElementChild);
+    const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+    intersection.observe(frame);
+    measure();
+
+    const animate = (time: number) => {
+      const delta = last ? Math.min(time - last, 50) : 0;
+      last = time;
+      if (width && visible) {
+        if (!hovering.current) phase = (phase + delta * 0.025) % width;
+        const shift = phase - width;
+        rail.style.transform = `translate3d(${shift}px,0,0)`;
+        for (const card of cards) {
+          const x = card.center + shift;
+          if (x < -100 || x > viewportWidth + 100) continue;
+          const position = Math.max(-1, Math.min(1, (x / viewportWidth) * 2 - 1));
+          const y = 16 * position * position;
+          card.element.style.transform = `translateY(${y}px) rotate(${position * 5}deg)`;
+        }
+      }
+      request = requestAnimationFrame(animate);
+    };
+    request = requestAnimationFrame(animate);
+    return () => {
+      cancelAnimationFrame(request);
+      resize.disconnect();
+      intersection.disconnect();
+      rail.style.transform = "";
+      for (const card of cards) card.element.style.transform = "";
+    };
+  }, [playing]);
+
   return (
-    <section
-      id="tech-stack"
-      className="relative overflow-hidden bg-white px-5 py-20 text-neutral-950 sm:px-8 sm:py-24"
-    >
-      {/* Subtle grid background */}
+    <section className="tech-category" aria-label={category.title}>
+      <div className="tech-category__heading">
+        <h3>{category.title}</h3>
+        <p>{category.description}</p>
+      </div>
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, #e5e5e5 1px, transparent 1px), linear-gradient(to bottom, #e5e5e5 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-          maskImage:
-            "linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)",
-        }}
-      />
-
-      <div className="relative z-10 mx-auto max-w-7xl">
-        {/* Section heading */}
-        <header className="mx-auto mb-14 max-w-2xl text-center sm:mb-16">
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.24em] text-neutral-500">
-            Tools of the trade
-          </p>
-
-          <h2 className="text-4xl font-bold tracking-tight sm:text-6xl">
-            Tech Stack
-          </h2>
-
-          <p className="mt-4 text-sm leading-6 text-neutral-600 sm:text-base">
-            Technologies I use to design, build, and deliver software.
-          </p>
-
-          <div className="mx-auto mt-6 h-px w-16 bg-neutral-950" />
-        </header>
-
-        {/* All categories and technologies */}
-        <div className="space-y-12 sm:space-y-14">
-          {categories.map((category) => (
-            <section key={category.title} aria-label={category.title}>
-              <div className="mb-5 flex flex-col gap-1 border-b border-neutral-200 pb-4 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    {category.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-neutral-500">
-                    {category.description}
-                  </p>
-                </div>
-
-                <span className="font-mono text-xs text-neutral-400">
-                  {String(category.items.length).padStart(2, "0")} technologies
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-                {category.items.map((item) => (
-                  <article
-                    key={`${category.title}-${item.name}`}
-                    className="group flex min-h-40 flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-white/90 px-3 py-5 text-center shadow-[0_12px_35px_-30px_rgba(0,0,0,0.35)] transition duration-200 hover:-translate-y-1 hover:border-neutral-400 hover:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.35)] sm:min-h-44 sm:px-4"
-                  >
-                    <div className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 p-3 transition duration-200 group-hover:border-neutral-300 group-hover:bg-white sm:h-20 sm:w-20 sm:p-4">
-                      <img
-                        src={item.icon}
-                        alt=""
-                        aria-hidden="true"
-                        loading="lazy"
-                        className="h-full w-full object-contain"
-                        onError={(event) => {
-                          event.currentTarget.style.visibility = "hidden";
-                        }}
-                      />
-                    </div>
-
-                    <h4 className="mt-3 text-sm font-semibold text-neutral-900 sm:text-base">
-                      {item.name}
-                    </h4>
-
-                    <p className="mt-1 max-w-40 text-xs leading-5 text-neutral-500">
-                      {item.description}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            </section>
+        ref={viewport}
+        className="tech-ribbon"
+        data-motion={playing ? "on" : "off"}
+        onPointerEnter={event => { if (event.pointerType === "mouse") hovering.current = true; }}
+        onPointerLeave={() => { hovering.current = false; }}
+      >
+        <svg className="tech-ribbon__curve" viewBox="0 0 1000 140" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 83 Q500 20 1000 83" />
+          <path d="M0 91 Q500 28 1000 91" />
+        </svg>
+        <div ref={track} className="tech-ribbon__track">
+          {Array.from({ length: 4 }, (_, copy) => (
+            <ul key={copy} className="tech-ribbon__group" aria-hidden={copy > 0 ? true : undefined}>
+              {category.items.map(tech => (
+                <li key={tech.name} className={`tech-ribbon__card${tech.featured ? " tech-ribbon__card--featured" : ""}`}>
+                  <span className="tech-ribbon__logo"><img src={tech.icon} alt="" loading="lazy" /></span>
+                  <span>{tech.name}</span>
+                </li>
+              ))}
+            </ul>
           ))}
         </div>
       </div>
     </section>
   );
-};
+}
 
-export default TechStackSection;
+export default function TechStackSection() {
+  const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(preference.matches);
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+
+  return (
+    <section id="tech-stack" className="bg-white px-5 py-20 text-neutral-950 sm:px-8 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <header className="mx-auto mb-12 max-w-2xl text-center">
+          <p className="font-mono text-xs uppercase tracking-[.24em] text-neutral-500">Tools of the trade</p>
+          <h2 className="mt-3 text-4xl font-bold tracking-tight sm:text-6xl">Tech Stack</h2>
+          <p className="mt-4 text-sm leading-6 text-neutral-600 sm:text-base">A selection of technologies I use to build and deliver software.</p>
+          {!reducedMotion && <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused} className="mt-5 rounded-full border border-neutral-300 px-4 py-2 text-xs font-medium text-neutral-700 transition hover:border-neutral-950 hover:text-neutral-950">
+            {paused ? "Resume animation" : "Pause animation"}
+          </button>}
+        </header>
+        <div className="space-y-10 sm:space-y-12">
+          {categories.map(category => <TechRibbon key={category.title} category={category} playing={!paused && !reducedMotion} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
