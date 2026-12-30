@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, KeyRound, Network } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { KeyRound, Network } from "lucide-react";
 import JwtPlayground from "./jwt/JwtPlayground";
 import SystemDesignSection from "./systemdesign/SystemDesignSection";
 import "./systemdesign/deep.css";
+import { EthyneHeader, EthyneFooter } from "../learning/EthyneChrome";
+import { LearningHero } from "../learning/TopicArtwork";
 
 const TABS = [
-  { id: "jwt", label: "JWT Auth", icon: KeyRound },
   { id: "design", label: "System Design", icon: Network },
+  { id: "jwt", label: "JWT Auth", icon: KeyRound },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -25,20 +27,14 @@ const PlaygroundPage = () => {
   };
 
   return (
+    <><link rel="stylesheet" href="/ethyne-visual.css" /><EthyneHeader active="playground" />
     <main className="playground-shell">
       <div className="playground-frame">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 font-mono text-xs text-neutral-600 transition hover:text-neutral-950"
-        >
-          <ArrowLeft size={14} /> back to portfolio
-        </Link>
-
-        <header className="playground-intro">
-          <p className="study-kicker">Engineering notebook</p>
-          <h1>Developer Playground</h1>
-          <p>Explore architecture decisions, worked capacity estimates and domain models through practical case studies.</p>
-        </header>
+        <LearningHero topic="library" label="Ethyne engineering lab" title="Developer Playground"
+          description="Explore architecture decisions, worked capacity estimates and domain models through practical case studies.">
+          <div className="ethyne-actions"><a className="ethyne-action" href="/system-design">System design library →</a>
+            <a className="ethyne-text-link" href="/blog">Read the blog →</a></div>
+        </LearningHero>
 
         <div className="playground-tabs">
           <div role="tablist" className="playground-tab-list">
@@ -58,7 +54,7 @@ const PlaygroundPage = () => {
 
         {tab === "jwt" ? <JwtPlayground /> : <SystemDesignSection />}
       </div>
-    </main>
+    </main><EthyneFooter /></>
   );
 };
 

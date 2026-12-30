@@ -20,7 +20,7 @@ try {
   ];
   for (const page of pages) {
     const canonical = SITE + page.path;
-    const title = page.title + " | Charan Kumar";
+    const title = page.title + " | Ethyne";
     const schema = page.article ? {
       "@context": "https://schema.org", "@type": "Article", headline: page.title,
       description: page.description, mainEntityOfPage: canonical,
@@ -32,10 +32,11 @@ try {
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title><meta name="description" content="${escape(page.description)}">
-<link rel="canonical" href="${escape(canonical)}"><link rel="stylesheet" href="/learning-hub.css">
+<link rel="canonical" href="${escape(canonical)}"><link rel="stylesheet" href="/learning-hub.css"><link rel="stylesheet" href="/ethyne-visual.css">
 <meta property="og:type" content="${page.article ? "article" : "website"}">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(page.description)}">
-<meta property="og:url" content="${escape(canonical)}"><meta name="twitter:card" content="summary">
+<meta property="og:url" content="${escape(canonical)}"><meta property="og:image" content="${SITE}/learning-art/ethyne-social.png">
+<meta property="og:image:alt" content="Ethyne engineering notes and designs"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>${ads}
 </head><body>${body}</body></html>`;
     const file = path.join("dist", page.path.slice(1) + ".html");

@@ -1,24 +1,14 @@
 import React from "react";
 import { posts, studies } from "./catalog";
 import { examples } from "./examples";
+import { EthyneHeader, EthyneFooter } from "./EthyneChrome";
+import { LearningHero, TopicArtwork, LibraryPhoto } from "./TopicArtwork";
 
 type Study = (typeof studies)[number];
 type Post = (typeof posts)[number];
 
-function Header() {
-  return <header className="learn-header"><div className="learn-frame">
-    <a className="learn-name" href="/">Charan Kumar</a>
-    <nav aria-label="Learning navigation"><a href="/system-design">System designs</a><a href="/blog">Blog</a><a href="/playground">Playground</a></nav>
-  </div></header>;
-}
-function Footer() {
-  return <footer className="learn-footer"><div className="learn-frame">
-    <span>Charan Kumar · Engineering notes</span>
-    <nav aria-label="Footer"><a href="/">Portfolio</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a></nav>
-  </div></footer>;
-}
-function Shell({ children }: { children: React.ReactNode }) {
-  return <><Header /><main className="learn-frame learn-main">{children}</main><Footer /></>;
+function Shell({ children, active }: { children: React.ReactNode; active: "blog" | "system-design" }) {
+  return <><EthyneHeader active={active} /><main className="learn-frame learn-main">{children}</main><EthyneFooter /></>;
 }
 function Ad({ slot }: { slot?: string }) {
   if (!slot || !/^\d+$/.test(slot)) return null;
@@ -29,30 +19,30 @@ function Ad({ slot }: { slot?: string }) {
   </aside>;
 }
 function StudyCard({ item }: { item: Study }) {
-  const logo = ["youtube", "zerodha", "flipkart", "whatsapp", "uber", "zomato", "netflix", "instagram"].includes(item.design.slug);
   return <a className="learn-card" href={item.path}>
+    <TopicArtwork topic={item.design.slug} compact />
     <span className="learn-label">{item.design.chapter === undefined ? "Product study" : "Core concept"}</span>
-    {logo && <img className="learn-logo" src={`/brand-logos/${item.design.slug}.svg`} alt="" width="40" height="40" />}
     <h3>{item.design.title} System Design</h3><p>{item.design.tagline}</p><span className="learn-link">Read case study →</span>
   </a>;
 }
 function PostCard({ item }: { item: Post }) {
-  return <a className="learn-card" href={item.path}><span className="learn-label">{item.category}</span>
+  return <a className="learn-card" href={item.path}><TopicArtwork topic={item.slug} compact /><span className="learn-label">{item.category}</span>
     <h3>{item.title}</h3><p>{item.summary}</p><span className="learn-link">Read article →</span></a>;
 }
 export function StudyIndex() {
-  return <Shell><div className="learn-intro"><p className="learn-label">Engineering library</p>
+  return <Shell active="system-design"><div className="ethyne-library-hero"><div><p className="ethyne-eyebrow">Engineering library</p>
     <h1>System Design Case Studies</h1>
     <p>Explore architecture, requirements, capacity calculations, UML classes and trade-offs for familiar products and distributed-system concepts.</p>
-  </div>
-    <section><h2>Product architectures</h2><div className="learn-grid">{studies.filter(s => s.design.chapter === undefined).map(s => <StudyCard key={s.path} item={s} />)}</div></section>
+    <a className="ethyne-action" href="#product-studies">Browse case studies ↓</a>
+  </div><LibraryPhoto /></div>
+    <section id="product-studies"><h2>Product architectures</h2><div className="learn-grid">{studies.filter(s => s.design.chapter === undefined).map(s => <StudyCard key={s.path} item={s} />)}</div></section>
     <section><h2>Core concepts</h2><div className="learn-grid">{studies.filter(s => s.design.chapter !== undefined).map(s => <StudyCard key={s.path} item={s} />)}</div></section>
   </Shell>;
 }
 export function BlogIndex() {
-  return <Shell><div className="learn-intro"><p className="learn-label">Engineering library</p>
-    <h1>Technical Blog</h1><p>Practical notes on Java, Spring Boot, data structures, databases, deployment and system design.</p>
-  </div><div className="learn-grid">{posts.map(p => <PostCard key={p.path} item={p} />)}</div>
+  return <Shell active="blog"><LearningHero topic="java-collections-guide" label="Engineering library" title="Technical Blog" description="Practical notes on Java, Spring Boot, data structures, databases, deployment and system design.">
+    <a className="ethyne-action" href="#articles">Browse articles ↓</a></LearningHero>
+    <section id="articles"><h2>Articles and guides</h2><div className="learn-grid">{posts.map(p => <PostCard key={p.path} item={p} />)}</div></section>
     <section><h2>Explore system designs</h2><p><a href="/system-design">Browse architecture case studies →</a></p></section>
   </Shell>;
 }
@@ -61,6 +51,20 @@ function Toc({ entries }: { entries: [string, string][] }) {
     {entries.map(([id, title]) => <a key={id} href={`#${id}`}>{title}</a>)}</nav>;
 }
 const fmt = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 }).format(n);
+const problems: Record<string, string> = {
+  "docker-for-beginners": "How can a team run the same application and its dependencies consistently across development and deployment?",
+  "java-collections-guide": "How should a Java program store, look up and deduplicate groups of objects?",
+  "java-streams-explained": "How can a collection be filtered and transformed into useful results with clear, testable operations?",
+  "spring-boot-microservices": "How can a growing application divide responsibilities into independently deployable services?",
+  "dsa-arrays-hash-maps": "How do we choose between indexed storage and fast key-based lookups?",
+  "system-design-fundamentals": "How do requirements and traffic estimates influence an architecture before implementation begins?",
+  "github-vercel-deployment": "How can a team turn a source-code change into a deployed website reliably?",
+  "database-indexes-explained": "How can a database find matching rows efficiently as a table grows?",
+  "message-queues-explained": "How can producers and consumers exchange work when their processing speeds differ?",
+  "react-state": "How does a React interface stay in sync with changing application data?",
+  "responsive-layouts": "How can a layout remain usable across phones, tablets and desktop screens?",
+  "vite-deployment": "How can a Vite application be built and served reliably on a hosting platform?",
+};
 function UmlDiagram({ item }: { item: Study }) {
   const models = item.study.models;
   const positions = new Map(models.map((m, i) => [m.name, { x: 18 + (i % 3) * 294, y: 20 + Math.floor(i / 3) * 104 }]));
@@ -83,9 +87,8 @@ function UmlDiagram({ item }: { item: Study }) {
 export function StudyPage({ item, slot }: { item: Study; slot?: string }) {
   const { study, design, requirements } = item;
   const entries: [string, string][] = [["requirements", "Requirements"], ["capacity", "Capacity planning"], ["architecture", "Architecture"], ["classes", "UML associations"], ["entities", "Entity catalog"], ["interfaces", "Interfaces"], ["patterns", "Design patterns"]];
-  return <Shell><div className="learn-intro"><p className="learn-label"><a href="/system-design">System designs</a> / Case study</p>
-    <h1>{item.title}</h1><p>{item.description}</p><p className="learn-byline">Engineering notes by Charan Kumar</p>
-  </div>
+  return <Shell active="system-design"><LearningHero topic={design.slug} label={<><a href="/system-design">System designs</a> / Case study</>} title={item.title} description={item.description}>
+    <p className="ethyne-byline">Engineering notes by Charan Kumar</p></LearningHero>
     <div className="learn-reading"><Toc entries={entries} /><article>
       <section id="requirements"><h2>Requirements</h2><h3>Functional</h3>
         <ul>{(study.requirements?.functional ?? requirements?.functional ?? design.requirements).map(t => <li key={t}>{t}</li>)}</ul>
@@ -98,6 +101,7 @@ export function StudyPage({ item, slot }: { item: Study; slot?: string }) {
         <p>Figures are illustrative planning estimates. Decimal units are used. Measure actual traffic before provisioning.</p>
       </section>
       <section id="architecture"><h2>Architecture and workflows</h2>
+        <figure className="learn-visual"><TopicArtwork topic={design.slug} /><figcaption>Conceptual workflow overview · Detailed flows follow below.</figcaption></figure>
         {design.slug === "youtube" && <p>A rendition is one encoded version of a video, such as 720p at a given bitrate.</p>}
         {study.workflows.map(w => <div key={w.name}><h3>{w.name}</h3><p className="learn-flow">{w.steps.join(" → ")}</p><p>{w.detail}</p></div>)}
       </section>
@@ -122,13 +126,19 @@ export function StudyPage({ item, slot }: { item: Study; slot?: string }) {
 }
 export function BlogPage({ item, slot }: { item: Post; slot?: string }) {
   const example = examples[item.slug];
-  return <Shell><div className="learn-intro"><p className="learn-label"><a href="/blog">Blog</a> / {item.category}</p>
-    <h1>{item.title}</h1><p>{item.summary}</p><p className="learn-byline">Engineering notes by Charan Kumar</p></div>
+  return <Shell active="blog"><LearningHero topic={item.slug} label={<><a href="/blog">Blog</a> / {item.category}</>} title={item.title} description={item.summary}>
+    <p className="ethyne-byline">Engineering notes by Charan Kumar</p></LearningHero>
     <div className="learn-reading"><Toc entries={[
+      ["problem", "Problem and overview"],
       ...item.sections.map((s, i): [string, string] => [`section-${i}`, s.heading]),
       ...(example ? [["example", example.title] as [string, string]] : []),
     ]} />
-      <article>{item.sections.map((s, i) => <React.Fragment key={s.heading}>
+      <article><section id="problem"><h2>Problem and visual overview</h2><p>{problems[item.slug] ?? item.summary}</p>
+        <figure className="learn-visual"><TopicArtwork topic={item.slug} /><figcaption>Conceptual overview · Follow the guide for implementation details.</figcaption></figure></section>
+        {item.slug === "system-design-fundamentals" && <section><h2>Infrastructure in practice</h2>
+          <figure className="ethyne-photo"><img src="/learning-art/server-rack.jpg" alt="Server equipment mounted in a rack" loading="lazy" />
+            <figcaption>Physical server rack · <a href="/image-credits.html">Image credits</a></figcaption></figure></section>}
+        {item.sections.map((s, i) => <React.Fragment key={s.heading}>
         <section id={`section-${i}`}><h2>{s.heading}</h2><p>{s.text}</p></section>
         {i === 1 && <Ad slot={slot} />}
       </React.Fragment>)}

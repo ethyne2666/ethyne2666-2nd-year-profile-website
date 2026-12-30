@@ -11,12 +11,12 @@ export default function LearningRoute({ kind }: { kind: "blog" | "system-design"
   const title = study?.title ?? post?.title ?? (kind === "blog" ? "Technical Blog" : "System Design Case Studies");
   useEffect(() => {
     const previous = document.title;
-    document.title = title + " | Charan Kumar";
+    document.title = title + " | Ethyne";
     window.scrollTo(0, 0);
     return () => { document.title = previous; };
   }, [title]);
   if (slug && !study && !post) return <NotFound />;
-  return <><link rel="stylesheet" href="/learning-hub.css" />
+  return <><link rel="stylesheet" href="/learning-hub.css" /><link rel="stylesheet" href="/ethyne-visual.css" />
     {study ? <StudyPage item={study} /> : post ? <BlogPage item={post} /> : kind === "blog" ? <BlogIndex /> : <StudyIndex />}
   </>;
 }
