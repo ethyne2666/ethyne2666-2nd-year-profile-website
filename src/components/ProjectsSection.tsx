@@ -1,350 +1,49 @@
-import { useEffect, useState } from "react";
-import {
-  ExternalLink,
-  Github,
-  X,
-  ArrowUpRight,
-  FolderOpen,
-} from "lucide-react";
+import { ArrowUpRight, ChevronDown, Github } from "lucide-react";
+import { projects } from "@/lib/projects";
+import { projectDesigns } from "@/lib/projectDesigns";
+import ProjectDesignDetails from "./ProjectDesignDetails";
 
-type Project = {
-  id: string;
-  title: string;
-  category: string;
-  image: string;
-  description: string;
-  details: string;
-  tags: string[];
-  demoLink?: string | null;
-  codeLink?: string | null;
-};
-
-const projects: Project[] = [
-  {
-    id: "smarttax",
-    title: "SmartTax",
-    category: "FinTech · SaaS",
-    image:
-      "https://res.cloudinary.com/debzdkdon/image/upload/v1776012510/Screenshot_2026-04-12_221723_ybn7sb.png",
-    description:
-      "A tax management platform that helps users understand, calculate, and organize Indian tax information.",
-    details:
-      "SmartTax brings tax tools and reporting into one platform, with features for income tax, investments, crypto, and NRI scenarios. It includes tiered plans and tools for preparing structured tax documents.",
-    tags: ["React", "TypeScript", "Node.js", "FinTech"],
-    demoLink: "https://smart-tax-management.vercel.app/",
-    codeLink: "https://github.com/ethyne2666/smartTax-management",
-  },
-  {
-    id: "dealdrop",
-    title: "DealDrop",
-    category: "Web App · Automation",
-    image:
-      "https://res.cloudinary.com/debzdkdon/image/upload/v1776012197/Screenshot_2026-04-12_202957_or1epz.png",
-    description:
-      "A price tracking app that helps shoppers follow products and spot price changes.",
-    details:
-      "DealDrop tracks product prices and lets users set target prices or percentage-drop alerts. The project combines a React interface with backend price monitoring and notification features.",
-    tags: ["Python", "React", "Web Scraping", "Automation"],
-    demoLink: "https://price-tracker-dealdrop.vercel.app/",
-    codeLink: "https://github.com/ethyne2666/Price-Tracker-AI-",
-  },
-  {
-    id: "wechat",
-    title: "We-Chat",
-    category: "Messaging · Real Time",
-    image:
-      "https://res.cloudinary.com/debzdkdon/image/upload/v1776012196/Screenshot_2026-04-12_220809_bqi6p2.png",
-    description:
-      "A responsive messaging app with real-time conversations and account authentication.",
-    details:
-      "We-Chat uses WebSockets for live messaging and supports one-to-one and group conversations. The interface adapts to mobile screens, with JWT-based authentication.",
-    tags: ["React", "Node.js", "WebSockets", "MongoDB"],
-    demoLink: "https://we-chat-seven.vercel.app/login",
-    codeLink: "https://github.com/ethyne2666/We-Chat",
-  },
-  {
-    id: "fitness-microservices",
-    title: "AI Fitness Microservices",
-    category: "Spring Boot · Microservices",
-    image:
-      "https://res.cloudinary.com/debzdkdon/image/upload/v1790512603/flow_l6qoco.png",
-    description:
-      "An AI-powered fitness app built with Spring Boot microservices and a React frontend.",
-    details:
-      "The system connects user, activity, and AI services through an API Gateway and Eureka service discovery. It uses centralized configuration, Keycloak authentication, RabbitMQ messaging, PostgreSQL, MongoDB, and Gemini-powered fitness recommendations.",
-    tags: [
-      "Spring Boot",
-      "Spring Cloud",
-      "React",
-      "RabbitMQ",
-      "Keycloak",
-      "Gemini AI",
-    ],
-    demoLink: null,
-    codeLink: "https://github.com/ethyne2666/fitness_microservices",
-  },
-
-];
-
-const ProjectsSection = () => {
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-
-  useEffect(() => {
-    if (!selectedProject) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedProject(null);
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [selectedProject]);
-
-  const openLink = (url: string) => {
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
-
-  return (
-    <section
-      id="projects"
-      className="relative overflow-hidden bg-white px-5 py-20 text-neutral-950 sm:px-8 sm:py-24"
-    >
-      {/* Subtle monochrome grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, #e5e5e5 1px, transparent 1px), linear-gradient(to bottom, #e5e5e5 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-          maskImage:
-            "linear-gradient(to bottom, transparent, black 12%, black 85%, transparent)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent, black 12%, black 85%, transparent)",
-        }}
-      />
-
-      <div className="relative z-10 mx-auto max-w-6xl">
-        {/* Heading */}
-        <header className="mb-12 text-center sm:mb-16">
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.24em] text-neutral-500">
-            Selected work
-          </p>
-          <h2 className="text-4xl font-bold tracking-tight sm:text-6xl">
-            Projects
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-neutral-600 sm:text-base">
-            A selection of applications and systems I’ve built.
-          </p>
-          <div className="mx-auto mt-6 h-px w-16 bg-neutral-950" />
-        </header>
-
-        {/* Project list */}
-        <div className="space-y-8 sm:space-y-10">
-          {projects.map((project, index) => (
-            <article
-              key={project.id}
-              className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_16px_50px_-38px_rgba(0,0,0,0.35)] transition-shadow duration-300 hover:shadow-[0_22px_60px_-38px_rgba(0,0,0,0.45)]"
-            >
-              <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
-                {/* Large project image */}
-                <div className="relative min-h-64 bg-neutral-100 sm:min-h-80 lg:min-h-[360px]">
-                  <img
-                    src={project.image}
-                    alt={`${project.title} project preview`}
-                    className="absolute inset-0 h-full w-full object-cover"
-                    loading={index > 1 ? "lazy" : "eager"}
-                  />
-                  <span className="absolute left-4 top-4 rounded-full border border-white/70 bg-white/90 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-neutral-700 backdrop-blur-sm">
-                    {project.category}
-                  </span>
-                </div>
-
-                {/* Project summary */}
-                <div className="flex flex-col p-6 sm:p-8 lg:p-10">
-                  <div className="mb-5 flex items-start justify-between gap-4">
-                    <div>
-                      <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                        {project.title}
-                      </h3>
-                    </div>
-                    <FolderOpen
-                      aria-hidden="true"
-                      className="mt-1 h-5 w-5 flex-shrink-0 text-neutral-400"
-                    />
-                  </div>
-
-                  <p className="max-w-xl text-sm leading-6 text-neutral-600 sm:text-base sm:leading-7">
-                    {project.description}
-                  </p>
-
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs text-neutral-600"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Links directly after the image/summary */}
-                  <div className="mt-7 flex flex-wrap gap-3">
-                    {project.demoLink && (
-                      <button
-                        type="button"
-                        onClick={() => openLink(project.demoLink!)}
-                        className="inline-flex items-center gap-2 rounded-lg bg-neutral-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-700"
-                      >
-                        Live demo
-                        <ExternalLink className="h-4 w-4" />
-                      </button>
-                    )}
-
-                    {project.codeLink && (
-                      <button
-                        type="button"
-                        onClick={() => openLink(project.codeLink!)}
-                        className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-800 transition hover:border-neutral-500 hover:bg-neutral-50"
-                      >
-                        <Github className="h-4 w-4" />
-                        GitHub
-                        <ArrowUpRight className="h-3.5 w-3.5 text-neutral-400" />
-                      </button>
-                    )}
-
-                    {!project.demoLink && !project.codeLink && (
-                      <span className="text-sm text-neutral-500">
-                        Project details available on request
-                      </span>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProject(project)}
-                      className="ml-auto rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition hover:text-black hover:decoration-neutral-800"
-                    >
-                      More info
-                    </button>
-                  </div>
-                </div>
+export default function ProjectsSection() {
+  return <section id="projects" className="bg-white px-5 py-20 text-neutral-950 sm:px-8 sm:py-24">
+    <div className="mx-auto max-w-5xl">
+      <header className="mb-10 text-center sm:mb-12">
+        <p className="font-mono text-xs uppercase tracking-[.24em] text-neutral-500">Selected work</p>
+        <h2 className="mt-3 text-4xl font-bold tracking-tight sm:text-6xl">Projects</h2>
+        <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-neutral-600 sm:text-base">Explore each project for its details, technologies and system design.</p>
+        <div className="mx-auto mt-6 h-px w-16 bg-neutral-950" />
+      </header>
+      <div className="space-y-3">
+        {projects.map(project => {
+          const design = projectDesigns[project.id];
+          return <details key={project.id} className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm open:border-neutral-400">
+            <summary className="flex cursor-pointer list-none items-center gap-3 p-3 transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] sm:gap-5 sm:p-5 [&::-webkit-details-marker]:hidden">
+              <img src={project.image} alt="" loading="lazy" className="h-16 w-20 flex-none rounded-xl bg-neutral-100 object-cover sm:h-20 sm:w-36" />
+              <div className="min-w-0 flex-1">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-500 sm:text-xs">{project.category}</p>
+                <h3 className="mt-1 text-base font-bold tracking-tight sm:text-xl">{project.title}</h3>
+                <p className="mt-1 hidden text-sm leading-5 text-neutral-600 sm:block">{project.description}</p>
               </div>
-            </article>
-          ))}
-        </div>
-
-        {/* GitHub profile */}
-        <div className="mt-12 text-center sm:mt-16">
-          <button
-            type="button"
-            onClick={() => openLink("https://github.com/ethyne2666")}
-            className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-5 py-3 text-sm font-medium text-neutral-800 transition hover:border-neutral-500 hover:bg-neutral-50"
-          >
-            <Github className="h-4 w-4" />
-            More projects on GitHub
-            <ArrowUpRight className="h-4 w-4 text-neutral-400" />
-          </button>
-        </div>
+              <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-neutral-200 text-neutral-600 transition group-open:rotate-180 group-open:bg-neutral-950 group-open:text-white">
+                <ChevronDown className="h-4 w-4" />
+              </span>
+            </summary>
+            <div className="border-t border-neutral-200 px-4 py-6 sm:px-7 sm:py-8">
+              <p className="text-sm leading-7 text-neutral-700">{project.details}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {project.tags.map(tag => <span key={tag} className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs text-neutral-600">{tag}</span>)}
+              </div>
+              {design && <div className="mt-8 border-t border-neutral-200 pt-7"><ProjectDesignDetails design={design} /></div>}
+              {(project.codeLink || project.demoLink) && <div className="mt-6 flex flex-wrap gap-3 border-t border-neutral-200 pt-5">
+                {project.demoLink && <a href={project.demoLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-neutral-950 px-4 py-2 text-sm font-medium text-white">Live demo <ArrowUpRight className="h-4 w-4" /></a>}
+                {project.codeLink && <a href={project.codeLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium"><Github className="h-4 w-4" /> Source code <ArrowUpRight className="h-4 w-4" /></a>}
+              </div>}
+            </div>
+          </details>;
+        })}
       </div>
-
-      {/* Project details popup */}
-      {selectedProject && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/55 p-4 backdrop-blur-sm"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setSelectedProject(null);
-            }
-          }}
-          onTouchStart={(event) => {
-            if (event.target === event.currentTarget) {
-              setSelectedProject(null);
-            }
-          }}
-          role="presentation"
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="project-dialog-title"
-            className="relative my-auto max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xl sm:p-8"
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedProject(null)}
-              aria-label="Close project details"
-              className="absolute right-4 top-4 rounded-full border border-neutral-200 p-2 text-neutral-500 transition hover:bg-neutral-100 hover:text-black"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            <p className="mb-2 pr-10 font-mono text-xs uppercase tracking-wider text-neutral-500">
-              {selectedProject.category}
-            </p>
-            <h3
-              id="project-dialog-title"
-              className="pr-10 text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl"
-            >
-              {selectedProject.title}
-            </h3>
-
-            <div className="mt-6 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
-              <img
-                src={selectedProject.image}
-                alt={`${selectedProject.title} project preview`}
-                className="max-h-64 w-full object-cover"
-              />
-            </div>
-
-            <p className="mt-6 text-sm leading-7 text-neutral-600 sm:text-base">
-              {selectedProject.details}
-            </p>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              {selectedProject.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs text-neutral-600"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-7 flex flex-wrap gap-3 border-t border-neutral-200 pt-5">
-              {selectedProject.demoLink && (
-                <button
-                  type="button"
-                  onClick={() => openLink(selectedProject.demoLink!)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-neutral-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-700"
-                >
-                  Live demo
-                  <ExternalLink className="h-4 w-4" />
-                </button>
-              )}
-
-              {selectedProject.codeLink && (
-                <button
-                  type="button"
-                  onClick={() => openLink(selectedProject.codeLink!)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50"
-                >
-                  <Github className="h-4 w-4" />
-                  View source
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-};
-
-export default ProjectsSection;
+      <div className="mt-10 text-center">
+        <a href="https://github.com/ethyne2666" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-5 py-3 text-sm font-medium"><Github className="h-4 w-4" /> More projects on GitHub <ArrowUpRight className="h-4 w-4" /></a>
+      </div>
+    </div>
+  </section>;
+}
