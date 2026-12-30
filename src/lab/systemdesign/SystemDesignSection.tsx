@@ -3,47 +3,44 @@ import { useSearchParams } from "react-router-dom";
 import { ArrowUpRight, Search } from "lucide-react";
 import { DESIGNS, type Design } from "./designs";
 import { REAL_WORLD } from "./realWorld";
-import DesignDetail from "./DesignDetail";
+import DesignDetail, { BrandMark } from "./DesignDetail";
+import { DEEP_STUDIES } from "./deepStudies";
 import { studyTheme } from "./studyTheme";
-import "./study.css";
+import "./deep.css";
 
 const ALL = [...REAL_WORLD, ...DESIGNS];
-const matches = (design: Design, query: string) =>
-  !query || `${design.title} ${design.tagline} ${design.tags.join(" ")}`.toLowerCase().includes(query);
+const matches = (d: Design, q: string) => !q || `${d.title} ${d.tagline} ${d.tags.join(" ")}`.toLowerCase().includes(q);
 
 function Card({ design, onOpen }: { design: Design; onOpen: () => void }) {
-  return <button type="button" onClick={onOpen} className="sd-card" style={studyTheme(design.slug)}>
-    <span className="sd-card-top"><span className="sd-eyebrow">{design.chapter === undefined ? "Product study" : "Core concept"}</span><ArrowUpRight size={19} /></span>
-    <span className="sd-card-title">{design.title}</span>
-    <span className="sd-card-description">{design.tagline}</span>
-    <span className="sd-tags">{design.tags.map(tag => <span key={tag}>{tag}</span>)}</span>
+  const study = DEEP_STUDIES[design.slug];
+  return <button type="button" onClick={onOpen} className="study-card" style={studyTheme(design.slug)}>
+    <span className="study-card-top"><BrandMark slug={design.slug} title={design.title} /><ArrowUpRight size={19} /></span>
+    <strong>{design.title}</strong>
+    <span className="study-card-description">{design.tagline}</span>
+    <span className="study-card-bottom">{study ? `${study.models.length} domain classes` : "Overview"}<span>Read study →</span></span>
   </button>;
-}
-
-function Heading({ title, text }: { title: string; text: string }) {
-  return <header className="sd-list-heading"><h2>{title}</h2><p>{text}</p></header>;
 }
 
 export default function SystemDesignSection() {
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
-  const open = ALL.find(design => design.slug === params.get("design"));
+  const open = ALL.find(d => d.slug === params.get("design"));
   const q = query.trim().toLowerCase();
-  const products = useMemo(() => REAL_WORLD.filter(design => matches(design, q)), [q]);
-  const concepts = useMemo(() => DESIGNS.filter(design => matches(design, q)), [q]);
-
-  if (open) return <DesignDetail key={open.slug} design={open} onBack={() => setParams({})} />;
-
-  return <div className="sd-browser">
-    <label className="sd-search"><Search size={18} aria-hidden="true" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search system designs" aria-label="Search system designs" /></label>
-    {products.length > 0 && <section>
-      <Heading title="Product case studies" text="Explore example architectures for familiar products." />
-      <div className="sd-card-grid">{products.map(design => <Card key={design.slug} design={design} onOpen={() => setParams({ design: design.slug })} />)}</div>
+  const products = useMemo(() => REAL_WORLD.filter(d => matches(d, q)), [q]);
+  const concepts = useMemo(() => DESIGNS.filter(d => matches(d, q)), [q]);
+  const show = (d: Design) => setParams({ design: d.slug });
+  if (open) return <DesignDetail key={open.slug} design={open} onBack={() => { setParams({}); window.scrollTo({ top: 0 }); }} />;
+  return <div className="study-library">
+    <div className="study-library-tools">
+      <div><p className="study-kicker">Study library</p><h2>Explore system designs</h2></div>
+      <label className="study-search"><Search size={18} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search case studies" aria-label="Search case studies" /></label>
+    </div>
+    {products.length > 0 && <section><h3>Product case studies</h3>
+      <div className="study-cards">{products.map(d => <Card key={d.slug} design={d} onOpen={() => show(d)} />)}</div>
     </section>}
-    {concepts.length > 0 && <section>
-      <Heading title="Core concepts" text="Explore reusable system-design building blocks." />
-      <div className="sd-card-grid">{concepts.map(design => <Card key={design.slug} design={design} onOpen={() => setParams({ design: design.slug })} />)}</div>
+    {concepts.length > 0 && <section><h3>Core concepts</h3>
+      <div className="study-cards">{concepts.map(d => <Card key={d.slug} design={d} onOpen={() => show(d)} />)}</div>
     </section>}
-    {products.length + concepts.length === 0 && <p className="sd-muted">No designs match your search.</p>}
+    {!products.length && !concepts.length && <p>No case studies match your search.</p>}
   </div>;
 }
