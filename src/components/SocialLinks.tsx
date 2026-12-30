@@ -52,7 +52,7 @@ const socialLinks = [
   {
     name: "YouTube",
     description: "NullLogic and Bits&Facts",
-    url: "https://youtube.com/@charankumar_2666",
+    url: "https://www.youtube.com/@charankumar-c1c",
     icon: Youtube,
   },
 ];

@@ -1,7 +1,7 @@
 import { ArrowUpRight, Play, Youtube } from "lucide-react";
 
 const NULLLOGIC_CHANNEL =
-  "https://www.youtube.com/@charankumar-c1c";
+  "https://www.youtube.com/@charankumar-c1c/videos";
 
 const BITSFACTS_CHANNEL =
   "https://www.youtube.com/@charankumar_2666";
@@ -109,11 +109,12 @@ const NullLogic = () => {
               className="mt-7 inline-flex items-center gap-2 rounded-lg bg-neutral-950 px-5 py-3 text-sm font-medium text-white transition hover:bg-neutral-700"
             >
               <Youtube className="h-4 w-4" />
-              Visit NullLogic
+              Browse NullLogic videos
               <ArrowUpRight className="h-4 w-4" />
             </button>
           </header>
 
+          <p className="mb-4 text-center text-xs uppercase tracking-widest text-neutral-500">Explore topics · links open YouTube search</p>
           <div className="grid gap-5 md:grid-cols-3">
             {nullLogicTopics.map((topic, index) => (
               <article
@@ -167,7 +168,7 @@ const NullLogic = () => {
         </div>
 
         {/* Bits&Facts — secondary channel */}
-        <div className="border-t border-neutral-200 pt-12 sm:pt-16">
+        <div id="bitsfacts" className="border-t border-neutral-200 pt-12 sm:pt-16">
           <header className="mx-auto mb-8 max-w-2xl text-center">
             <p className="mb-3 font-mono text-xs uppercase tracking-[0.22em] text-neutral-500">
               Also on YouTube

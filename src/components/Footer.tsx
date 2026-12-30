@@ -21,6 +21,7 @@ const Footer = () => {
     { name: "Tech Stack", href: "#tech-stack" },
     { name: "Projects", href: "#projects" },
     { name: "NullLogic", href: "#nulllogic" },
+    { name: "Blog", href: "#blog" },
     { name: "Contact", href: "#social" },
   ];
 
@@ -163,7 +164,7 @@ const Footer = () => {
               </a>
 
               <a
-                href="https://youtube.com/@charankumar_2666"
+                href="https://www.youtube.com/@charankumar-c1c"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="YouTube"
@@ -187,7 +188,10 @@ const Footer = () => {
             <Heart className="h-3.5 w-3.5 fill-neutral-950 text-neutral-950" />
             and React.
           </p>
-          <p>Designed and built with care.</p>
+          <nav aria-label="Legal information" className="flex flex-wrap gap-4">
+            <a className="underline underline-offset-4 hover:text-neutral-950" href="/privacy.html">Privacy Policy</a>
+            <a className="underline underline-offset-4 hover:text-neutral-950" href="/terms.html">Terms of Use</a>
+          </nav>
         </div>
 
         {/* Oversized bottom wordmark */}
