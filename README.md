@@ -60,3 +60,9 @@ The app uses Vite, React Router, TypeScript, Tailwind CSS and Lucide. On Vercel,
 ## Technology logos
 
 The carousel uses locally stored [Devicon](https://devicon.dev/) logos under the MIT license. The license is included in `public/logos/devicon/LICENSE`. Technology names and marks belong to their respective owners.
+
+## Project details
+
+Project summaries live in `src/lib/projects.ts`. The fitness and banking architecture diagrams, domain fields, requirements and documented routes live in `src/lib/projectDesigns.ts`. The diagrams summarize the linked project READMEs and domain models. Banking cross-service workflows and Kafka integration are described as roadmap work in its README.
+
+The original illustrative thumbnails are in `public/project-art/`. Expand a project card to view its details and source link.

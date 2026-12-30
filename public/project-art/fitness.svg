@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Illustration of a fitness analytics dashboard">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#10203d"/><stop offset="1" stop-color="#251446"/></linearGradient>
+ <linearGradient id="line" x2="1"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+ <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#a5b4fc" stroke-opacity=".13"/></pattern>
+</defs>
+<rect width="640" height="360" fill="url(#bg)"/><rect width="640" height="360" fill="url(#grid)"/>
+<circle cx="540" cy="55" r="100" fill="#8b5cf6" opacity=".12"/><circle cx="110" cy="320" r="120" fill="#14b8a6" opacity=".09"/>
+<g transform="translate(34 38)" fill="#e0e7ff" font-family="system-ui,sans-serif">
+ <text font-size="12" letter-spacing="3" fill="#5eead4">FITNESS SYSTEM</text>
+ <text y="40" font-size="31" font-weight="700">Activity insights</text>
+</g>
+<g transform="translate(34 104)">
+ <rect width="572" height="222" rx="18" fill="#111c32" stroke="#536387"/>
+ <rect x="16" y="16" width="340" height="190" rx="12" fill="#192941" stroke="#30425d"/>
+ <text x="32" y="43" fill="#cbd5e1" font-family="system-ui" font-size="14">Workout activity</text>
+ <g stroke="#94a3b8" opacity=".2"><path d="M32 72H338M32 102H338M32 132H338M32 162H338M75 60V184M135 60V184M195 60V184M255 60V184M315 60V184"/></g>
+ <path d="M32 145H80L98 130L119 149L144 99L161 157L184 115L207 133L228 83L249 111L269 100L289 112L313 72L338 84" fill="none" stroke="url(#line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <g transform="translate(372 16)"><rect width="184" height="90" rx="12" fill="#203653" stroke="#395071"/><circle cx="34" cy="45" r="20" fill="none" stroke="#334e6d" stroke-width="6"/><path d="M34 25A20 20 0 1 1 16 53" fill="none" stroke="#2dd4bf" stroke-width="6" stroke-linecap="round"/><text x="66" y="40" fill="#e2e8f0" font-family="system-ui" font-size="14">Metrics</text><path d="M66 55h87" stroke="#64748b" stroke-width="5" stroke-linecap="round"/></g>
+ <g transform="translate(372 120)"><rect width="184" height="86" rx="12" fill="#282346" stroke="#55477c"/><path d="M22 29l7 12 13 3-13 4-7 13-4-13-13-4 13-3z" fill="#c4b5fd"/><text x="52" y="41" fill="#e9d5ff" font-family="system-ui" font-size="14">AI insights</text><path d="M52 56h99" stroke="#75659b" stroke-width="5" stroke-linecap="round"/></g>
+</g></svg>
