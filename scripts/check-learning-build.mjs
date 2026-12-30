@@ -13,6 +13,13 @@ for (const url of urls) {
   assert.ok(html.includes(`rel="canonical" href="${url.href}"`), `Canonical missing: ${url}`);
   assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `Expected one H1: ${url}`);
   assert.ok(html.includes('name="description"') && html.includes('application/ld+json'), `Metadata missing: ${url}`);
+  assert.ok(html.includes('src="/ethyne-mark.png"'), `Ethyne logo missing: ${url}`);
+  assert.ok(!html.includes('ETHYNE · VISUAL NOTES'), `Unwanted artwork label: ${url}`);
+  if (url.pathname.split("/").length > 2) {
+    assert.ok(html.includes('class="learn-sidebar"') && html.includes('bindReadingNavigation'), `Document navigation missing: ${url}`);
+    const targets = [...html.matchAll(/data-reading-target="([^"]+)"/g)].map(m => m[1]);
+    for (const id of new Set(targets)) assert.ok(html.includes(`id="${id}"`), `Missing section ${id}: ${url}`);
+  }
   for (const match of html.matchAll(/href="(\/(?:system-design|blog)(?:\/[^"#?]*)?)"/g)) {
     await access(path.join("dist", match[1].slice(1) + ".html"));
   }
@@ -20,4 +27,6 @@ for (const url of urls) {
 await access("dist/index.html");
 await access("dist/ads.txt");
 await access("dist/robots.txt");
+await access("dist/ethyne-mark.png");
+await access("dist/reading-navigation.js");
 console.log(`Validated ${urls.length - 1} static learning URLs, internal links and metadata.`);

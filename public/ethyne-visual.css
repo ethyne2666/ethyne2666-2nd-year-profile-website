@@ -51,3 +51,8 @@
 }
 .ethyne-mobile-nav:not([open]) nav { display: none; }
 .study-card { text-decoration: none; }
+
+/* Documentation navigation */
+.ethyne-header { position: sticky; top: 0; z-index: 30; }
+.ethyne-mark { width: 36px; height: 36px; border-radius: .55rem; object-fit: cover; }
+.ethyne-footer { margin-top: 0; }
