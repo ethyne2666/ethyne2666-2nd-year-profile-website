@@ -15,7 +15,7 @@ const PlaygroundPage = () => {
   const [params, setParams] = useSearchParams();
 
   // opening a shared link like /playground?design=url-shortener lands straight on the System Design tab
-  const [tab, setTab] = useState<TabId>(params.get("design") ? "design" : "jwt");
+  const [tab, setTab] = useState<TabId>("design");
 
   const changeTab = (id: TabId) => {
     // leaving System Design: drop the open design from the URL so it doesn't reappear later
@@ -41,9 +41,9 @@ const PlaygroundPage = () => {
 
         <header className="mb-8 mt-8 text-center sm:mb-12">
           <p className="mb-3 font-mono text-xs uppercase tracking-[0.24em] text-neutral-500">playground</p>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Poke the backend</h1>
+          <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Developer Playground</h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-neutral-600 sm:text-base">
-            Real requests to my Spring Boot API, plus interactive system design walkthroughs. Click through, break things, and read the raw request and response.
+            Explore system-design case studies, architecture, capacity estimates, and domain models.
           </p>
           <div className="mx-auto mt-6 h-px w-16 bg-neutral-950" />
         </header>
