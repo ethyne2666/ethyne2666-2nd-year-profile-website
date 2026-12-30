@@ -151,7 +151,7 @@ const AboutSection = () => {
 
               <p>
                 Through{" "}
-                <span className="font-semibold text-neutral-950">NullLogic</span>
+                <span className="font-semibold text-neutral-950">Ethyne</span>
                 , I explain computer science and software topics such as Core
                 Java, DSA, system design, Docker, AI tools, OpenClaw, and Ollama.
                 My goal is to make technical ideas easier to understand and
@@ -301,7 +301,7 @@ const AboutSection = () => {
               </a>
             </section>
 
-            {/* NullLogic feature */}
+            {/* Ethyne feature */}
             <a
               href="https://www.youtube.com/@charankumar-c1c"
               target="_blank"
@@ -313,7 +313,7 @@ const AboutSection = () => {
               </span>
 
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">NullLogic</span>
+                <span className="block text-sm font-semibold">Ethyne</span>
                 <span className="mt-1 block text-xs leading-5 text-white/65">
                   Core Java · DSA · System Design · AI tools · Software
                   development

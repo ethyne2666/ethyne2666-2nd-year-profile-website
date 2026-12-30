@@ -83,34 +83,7 @@ const projects: Project[] = [
     demoLink: null,
     codeLink: "https://github.com/ethyne2666/fitness_microservices",
   },
-  {
-    id: "daily-basis",
-    title: "Daily Basis",
-    category: "Hackathon · IIIT Kalyani",
-    image:
-      "https://res.cloudinary.com/debzdkdon/image/upload/v1776012196/Screenshot_2026-04-12_221026_zdhvm9.png",
-    description:
-      "A subscription-based Django app created with a team during the Status Code 2 hackathon.",
-    details:
-      "Daily Basis was developed during the Status Code 2 hackathon at IIIT Kalyani. The project explored a Django-based subscription experience and gave the team a chance to design and build a working product under time constraints.",
-    tags: ["Django", "Python", "Hackathon"],
-    demoLink: null,
-    codeLink: "https://github.com/ethyne2666/hackhathon",
-  },
-  {
-    id: "maze-robot",
-    title: "Maze Robot",
-    category: "Robotics · Embedded Systems",
-    image:
-      "https://res.cloudinary.com/debzdkdon/image/upload/v1776012809/engima_xmk87p.jpg",
-    description:
-      "An autonomous maze-solving robot that earned 4th place in the Enigma Robotics Competition.",
-    details:
-      "The robot uses sensors and embedded C++ control logic to navigate a maze, handle dead ends, and steer through turns. The project involved robotics hardware, sensor input, and real-time decision-making.",
-    tags: ["C++", "Arduino", "Sensors", "Robotics"],
-    demoLink: null,
-    codeLink: null,
-  },
+
 ];
 
 const ProjectsSection = () => {
@@ -196,10 +169,6 @@ const ProjectsSection = () => {
                 <div className="flex flex-col p-6 sm:p-8 lg:p-10">
                   <div className="mb-5 flex items-start justify-between gap-4">
                     <div>
-                      <p className="mb-2 font-mono text-xs text-neutral-400">
-                        {String(index + 1).padStart(2, "0")} /{" "}
-                        {String(projects.length).padStart(2, "0")}
-                      </p>
                       <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">
                         {project.title}
                       </h3>
