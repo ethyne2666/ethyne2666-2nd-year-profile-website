@@ -1,122 +1,153 @@
 import { useEffect } from "react";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, ExternalLink } from "lucide-react";
 import type { Design } from "./designs";
-import { STUDY_FLOWS, STUDY_PLANS, type StudyPlan } from "./studyPlans";
+import { DEEP_STUDIES, type DeepStudy } from "./deepStudies";
+import { STUDY_PLANS } from "./studyPlans";
+import { STUDY_INTERFACES } from "./studyInterfaces";
 import { studyTheme } from "./studyTheme";
-import "./study.css";
+import "./deep.css";
 
-const compact = (n: number) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(n);
-const rate = (n: number) => new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(n);
-const bytes = (n: number) => {
-  const units = ["B", "KB", "MB", "GB", "TB", "PB", "EB"];
-  let i = 0;
-  while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
-  return rate(n) + " " + units[i];
-};
+const sections = [
+  ["requirements", "Requirements"], ["capacity", "Capacity planning"],
+  ["architecture", "Architecture"], ["classes", "Class diagram"],
+  ["entities", "Entity catalog"], ["interfaces", "Interfaces"], ["patterns", "Design patterns"],
+];
+const number = (value: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: Math.abs(value) < 1 ? 6 : 2 }).format(value);
+export const hasLogo = (slug: string) => ["youtube", "zerodha", "flipkart", "whatsapp", "uber", "zomato", "netflix", "instagram"].includes(slug);
 
-function StudySection({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="sd-section">
-    <h3 className="sd-section-title">{title}</h3>
-    {children}
-  </section>;
+export function BrandMark({ slug, title }: { slug: string; title: string }) {
+  return hasLogo(slug)
+    ? <span className="study-brand"><img src={`/brand-logos/${slug}.svg`} alt="" /></span>
+    : <span className="study-brand study-brand-concept"><BookOpen size={23} aria-hidden="true" /></span>;
 }
 
-function Estimation({ sizing }: { sizing: StudyPlan["sizing"] }) {
-  const daily = sizing.users * sizing.actions;
-  const average = daily / 86400;
-  const metrics = [
-    ["Daily operations", compact(daily)],
-    ["Average operations/s", rate(average)],
-    ["Peak operations/s", rate(average * sizing.peak)],
-    ["Raw retained data", bytes(daily * sizing.bytes * sizing.days)],
-  ];
+function ClassGraph({ study, slug }: { study: DeepStudy; slug: string }) {
+  // Layer the association graph by dependency depth. The catalog below contains
+  // the full fields and the association list remains readable on narrow screens.
+  const depth = new Map(study.models.map(m => [m.name, 0]));
+  for (let pass = 0; pass < study.models.length; pass++) {
+    let changed = false;
+    for (const [from, , to] of study.relations) {
+      const next = (depth.get(from) ?? 0) + 1;
+      if (depth.has(to) && next > (depth.get(to) ?? 0) && next < study.models.length) {
+        depth.set(to, next); changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+  const layers = new Map<number, string[]>();
+  study.models.forEach(m => {
+    const d = depth.get(m.name) ?? 0;
+    layers.set(d, [...(layers.get(d) ?? []), m.name]);
+  });
+  const rows = [...layers.entries()].sort(([a], [b]) => a - b).flatMap(([, names]) =>
+    Array.from({ length: Math.ceil(names.length / 3) }, (_, i) => names.slice(i * 3, i * 3 + 3)));
+  const positions = new Map<string, { x: number; y: number; height: number }>();
+  const byName = new Map(study.models.map(m => [m.name, m]));
+  let bottom = 40;
+  rows.forEach(row => {
+    let rowHeight = 0;
+    row.forEach((name, col) => {
+      const height = 52 + (byName.get(name)?.fields.length ?? 0) * 19;
+      rowHeight = Math.max(rowHeight, height);
+      positions.set(name, { x: (900 - row.length * 272 - (row.length - 1) * 22) / 2 + col * 294, y: bottom, height });
+    });
+    bottom += rowHeight + 52;
+  });
   return <>
-    <p className="sd-muted">Illustrative assumptions for a design exercise. These figures are not product telemetry.</p>
-    <div className="sd-assumptions">
-      {[
-        ["Daily users", compact(sizing.users)],
-        ["Operations per user/day", compact(sizing.actions)],
-        ["Bytes per operation", bytes(sizing.bytes)],
-        ["Retention", sizing.days + " days"],
-        ["Peak factor", sizing.peak + "×"],
-      ].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}
+    <div className="study-graph">
+      <svg viewBox={`0 0 900 ${bottom}`} role="img" aria-label="UML class diagram with attributes. Full associations are listed below.">
+        {hasLogo(slug) && <image href={`/brand-logos/${slug}.svg`} x="20" y="8" width="38" height="28" preserveAspectRatio="xMidYMid meet" />}
+        {study.relations.map(([from, card, to], i) => {
+          const a = positions.get(from), b = positions.get(to);
+          if (!a || !b) return null;
+          const x1 = a.x + 136, y1 = a.y + a.height, x2 = b.x + 136, y2 = b.y;
+          const mid = (y1 + y2) / 2;
+          return <path key={i} d={`M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`} fill="none" stroke="var(--study-line)" strokeWidth="1.7"><title>{from} {card} {to}</title></path>;
+        })}
+        {[...positions].map(([name, { x, y, height }]) => <g key={name}>
+          <rect x={x} y={y} width="272" height={height} rx="8" fill="white" stroke="var(--study-ink)" strokeWidth="1.5" />
+          <text x={x + 136} y={y + 16} textAnchor="middle" fontSize="11" fill="#52606d">«entity»</text>
+          <text x={x + 136} y={y + 37} textAnchor="middle" fontSize="17" fontWeight="600" fill="var(--study-ink)">{name}</text>
+          <path d={`M ${x} ${y + 45} H ${x + 272}`} stroke="var(--study-ink)" />
+          {byName.get(name)?.fields.map((field, i) => <text key={field} x={x + 10} y={y + 63 + i * 19} fontSize="12" fontFamily="monospace" fill="#34483e">{field}</text>)}
+        </g>)}
+      </svg>
     </div>
-    <div className="sd-metrics">{metrics.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
-    <p className="sd-note">Daily operations = users × operations per user. Average rate = daily operations ÷ 86,400. Peak rate = average × peak factor. Storage = daily operations × bytes × retention days, before replication or compression.</p>
+    <h4>Associations and multiplicity</h4>
+    <div className="study-associations">{study.relations.map(([from, card, to]) =>
+      <div key={from + card + to}><strong>{from}</strong><span>{card}</span><strong>{to}</strong></div>)}</div>
   </>;
 }
 
-function ClassView({ plan }: { plan: StudyPlan }) {
-  return <>
-    <p className="sd-muted">Conceptual UML classes for this example. The relationships describe the model used in the walkthrough.</p>
-    <div className="sd-class-grid">
-      {plan.entities.map(entity => <div className="sd-class" key={entity.name}>
-        <div className="sd-class-title"><span>«entity»</span><strong>{entity.name}</strong></div>
-        <ul>{entity.fields.map(field => <li key={field}>{field}</li>)}</ul>
-      </div>)}
-    </div>
-    <div className="sd-relations" aria-label="Class relationships">
-      {plan.relations.map(relation => <span key={relation}>{relation}</span>)}
-    </div>
-    <h4 className="sd-subtitle">Entity tables</h4>
-    <div className="sd-table-grid">
-      {plan.entities.map(entity => <table className="sd-table" key={entity.name}>
-        <caption>{entity.name}</caption>
-        <thead><tr><th scope="col">Field</th><th scope="col">Type</th></tr></thead>
-        <tbody>{entity.fields.map(field => {
-          const [name, ...type] = field.split(":");
-          return <tr key={field}><td>{name}</td><td>{type.join(":").trim() || "—"}</td></tr>;
-        })}</tbody>
-      </table>)}
-    </div>
-  </>;
+function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return <section id={id} className="study-block"><h3>{title}</h3>{children}</section>;
 }
 
-const DesignDetail = ({ design, onBack }: { design: Design; onBack: () => void }) => {
-  const plan = STUDY_PLANS[design.slug];
-  const flows = STUDY_FLOWS[design.slug] ?? [];
+export default function DesignDetail({ design, onBack }: { design: Design; onBack: () => void }) {
+  const study = DEEP_STUDIES[design.slug];
+  const requirements = STUDY_PLANS[design.slug];
+  const interfaces = study?.interfaces ?? (STUDY_INTERFACES[design.slug] ?? []).map(([operation, behavior]) => ({ operation, behavior }));
   useEffect(() => { window.scrollTo({ top: 0 }); }, [design.slug]);
-
-  return <article className="sd-page" style={studyTheme(design.slug)}>
-    <button type="button" className="sd-back" onClick={onBack}><ArrowLeft size={16} /> All designs</button>
-    <header className="sd-detail-header">
-      <p className="sd-eyebrow">{design.chapter === undefined ? "Product case study" : "System design study"}</p>
-      <h2>{design.title}</h2>
-      <p>{design.tagline}</p>
-      <div className="sd-tags">{design.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+  return <article className="study-detail" style={studyTheme(design.slug)}>
+    <button className="study-back" type="button" onClick={onBack}><ArrowLeft size={16} /> All case studies</button>
+    <header className="study-cover">
+      <BrandMark slug={design.slug} title={design.title} />
+      <div><p className="study-kicker">Architecture case study</p><h2>{design.title}</h2><p>{design.tagline}</p></div>
     </header>
-    {plan ? <>
-      <div className="sd-requirements">
-        <StudySection title="Functional requirements">
-          <ul className="sd-list">{plan.functional.map(item => <li key={item}>{item}</li>)}</ul>
-        </StudySection>
-        <StudySection title="Non-functional requirements">
-          <ul className="sd-list">{plan.quality.map(item => <li key={item}>{item}</li>)}</ul>
-        </StudySection>
+    {study ? <div className="study-document">
+      <aside className="study-toc"><span>In this study</span><nav aria-label="Case study sections">
+        {sections.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+      </nav></aside>
+      <div className="study-content">
+        <Block id="requirements" title="Requirements">
+          <div className="study-two"><div><h4>Functional</h4><ul>{(study.requirements?.functional ?? requirements?.functional ?? design.requirements).map(r => <li key={r}>{r}</li>)}</ul></div>
+          <div><h4>Non-functional</h4><ul>{(study.requirements?.quality ?? requirements?.quality ?? design.good).map(r => <li key={r}>{r}</li>)}</ul></div></div>
+        </Block>
+        <Block id="capacity" title="Back-of-the-envelope calculations">
+          {design.slug === "youtube" && <div className="study-scale-reference">
+            <h4>Public scale reference · YouTube, February 2024</h4>
+            <p>YouTube reported over 70 billion daily Shorts views and over 1 billion hours of TV viewing per day. These are separate reported measures. The calculations below use a smaller hypothetical workload.</p>
+            <div className="study-calcs">
+              <div><div><strong>Shorts views per second</strong><code>70,000,000,000 ÷ 86,400</code></div><b>810,185 <small>views/s</small></b></div>
+              <div><div><strong>Illustrative Shorts delivery</strong><code>70 billion × 30 s × 2 Mb/s ÷ 8</code></div><b>525 <small>PB/day</small></b></div>
+              <div><div><strong>TV watch-hour equivalent</strong><code>1,000,000,000 hours ÷ 24 hours</code></div><b>41.7 million <small>average concurrent viewers</small></b></div>
+            </div>
+            <p className="study-caption">Delivery assumes 30 seconds at 2 Mb/s and is not reported bandwidth. Figures use the published lower bounds. <a href="https://blog.youtube/inside-youtube/2024-letter-from-neal/" target="_blank" rel="noreferrer">Read the 2024 YouTube report <ExternalLink size={12} /></a></p>
+          </div>}
+          <p className="study-callout">{study.assumptions}</p>
+          <div className="study-calcs">{study.calculations.map(c => <div key={c.label}>
+            <div><strong>{c.label}</strong><code>{c.formula}</code></div>
+            <b>{number(c.value)} <small>{c.unit}</small></b>
+          </div>)}</div>
+          <p className="study-caption">Decimal units are used. Results exclude protocol overhead unless specified. Validate assumptions with workload measurements before provisioning.</p>
+        </Block>
+        <Block id="architecture" title="Architecture and workflows">
+          {design.slug === "youtube" && <p className="study-callout"><strong>Rendition</strong> means one encoded version of a video, such as 720p at 2.5 Mb/s. A manifest lists available versions and their segments so a player can adapt to network conditions.</p>}
+          {study.workflows.map(w => <div className="study-workflow" key={w.name}><h4>{w.name}</h4>
+            <div className="study-path">{w.steps.map((s, i) => <span key={s}>{i > 0 && <ArrowRight size={14} />}<b>{s}</b></span>)}</div><p>{w.detail}</p>
+          </div>)}
+        </Block>
+        <Block id="classes" title="UML class associations">
+          <p>Conceptual domain classes and their multiplicities. The entity catalog contains the attributes for each class.</p>
+          <ClassGraph study={study} slug={design.slug} />
+        </Block>
+        <Block id="entities" title="Entity catalog">
+          <div className="study-entities">{study.models.map(m => <table key={m.name}>
+            <caption>«entity» {m.name}</caption>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Type</th></tr></thead>
+            <tbody>{m.fields.map(field => { const [name, ...type] = field.split(":"); return <tr key={field}><td>{name}</td><td>{type.join(":").trim()}</td></tr>; })}</tbody>
+          </table>)}</div>
+        </Block>
+        <Block id="interfaces" title="Proposed interfaces">
+          <p>Example operations for this study. Actual product APIs may differ.</p>
+          {interfaces.map(i => <div className="study-pattern" key={i.operation}><h4><code>{i.operation}</code></h4><p>{i.behavior}</p></div>)}
+        </Block>
+        <Block id="patterns" title="Design patterns and trade-offs">
+          {study.patterns.map(p => <div className="study-pattern" key={p.name}><h4>{p.name}</h4><p>{p.use}</p><p className="study-caption">Trade-off · {p.tradeoff}</p></div>)}
+        </Block>
+        <p className="study-caption">These are illustrative designs and estimates, not verified internal product schemas. References include <a href="https://github.com/liquidslr/system-design-notes" target="_blank" rel="noreferrer">system-design-notes <ExternalLink size={12} /></a>{design.slug === "youtube" && <> and <a href="https://cloud.google.com/architecture/architecture-for-video-on-demand" target="_blank" rel="noreferrer">Google Cloud video architecture</a></>}.</p>
       </div>
-      <StudySection title="Back-of-the-envelope estimation"><Estimation sizing={plan.sizing} /></StudySection>
-      <StudySection title="Architecture and request flow">
-        <p className="sd-muted">Static, simplified paths through the proposed components.</p>
-        <div className="sd-flows">{flows.map((flow, index) => <div className="sd-flow" key={index}>
-          {flow.map((node, i) => <span className="sd-hop" key={node}>
-            {i > 0 && <ArrowRight size={16} aria-hidden="true" />}
-            <span className="sd-node">{node}</span>
-          </span>)}
-        </div>)}</div>
-      </StudySection>
-      <StudySection title="Class diagram and entities"><ClassView plan={plan} /></StudySection>
-    </> : <StudySection title="Requirements">
-      <ul className="sd-list">{design.requirements.map(item => <li key={item}>{item}</li>)}</ul>
-      <p className="sd-note">Additional study models are not available for this entry.</p>
-    </StudySection>}
-    <StudySection title="Design trade-offs">
-      <div className="sd-requirements">
-        <div><h4 className="sd-subtitle">Benefits</h4><ul className="sd-list">{design.good.map(item => <li key={item}>{item}</li>)}</ul></div>
-        <div><h4 className="sd-subtitle">Limitations</h4><ul className="sd-list">{design.bad.map(item => <li key={item}>{item}</li>)}</ul></div>
-      </div>
-    </StudySection>
-    <p className="sd-note">Illustrative study design. Product internals may differ. Reference framework from <a href="https://github.com/liquidslr/system-design-notes" target="_blank" rel="noreferrer">system-design-notes <ExternalLink size={12} /></a>.</p>
+    </div> : <Block id="requirements" title="Requirements"><ul>{design.requirements.map(r => <li key={r}>{r}</li>)}</ul><p>Detailed domain study unavailable for this entry.</p></Block>}
   </article>;
-};
-
-export default DesignDetail;
+}

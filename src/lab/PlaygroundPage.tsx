@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, KeyRound, Network } from "lucide-react";
 import JwtPlayground from "./jwt/JwtPlayground";
 import SystemDesignSection from "./systemdesign/SystemDesignSection";
+import "./systemdesign/deep.css";
 
 const TABS = [
   { id: "jwt", label: "JWT Auth", icon: KeyRound },
@@ -24,14 +25,8 @@ const PlaygroundPage = () => {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-white text-neutral-950">
-      {/* soft blobs, same family as the hero */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-32 top-20 h-80 w-80 rounded-full bg-emerald-200/30 blur-3xl" />
-        <div className="absolute -right-24 top-96 h-96 w-96 rounded-full bg-sky-200/30 blur-3xl" />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+    <main className="playground-shell">
+      <div className="playground-frame">
         <Link
           to="/"
           className="inline-flex items-center gap-2 font-mono text-xs text-neutral-600 transition hover:text-neutral-950"
@@ -39,26 +34,21 @@ const PlaygroundPage = () => {
           <ArrowLeft size={14} /> back to portfolio
         </Link>
 
-        <header className="mb-8 mt-8 text-center sm:mb-12">
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.24em] text-neutral-500">playground</p>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Developer Playground</h1>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-neutral-600 sm:text-base">
-            Explore system-design case studies, architecture, capacity estimates, and domain models.
-          </p>
-          <div className="mx-auto mt-6 h-px w-16 bg-neutral-950" />
+        <header className="playground-intro">
+          <p className="study-kicker">Engineering notebook</p>
+          <h1>Developer Playground</h1>
+          <p>Explore architecture decisions, worked capacity estimates and domain models through practical case studies.</p>
         </header>
 
-        <div className="mb-6 flex justify-center">
-          <div role="tablist" className="inline-flex rounded-full border border-neutral-200 bg-white p-1 shadow-sm">
+        <div className="playground-tabs">
+          <div role="tablist" className="playground-tab-list">
             {TABS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => changeTab(id)}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-semibold transition sm:px-5 ${
-                  tab === id ? "bg-neutral-950 text-white" : "text-neutral-600 hover:text-neutral-950"
-                }`}
+                className="playground-tab"
               >
                 <Icon size={14} /> {label}
               </button>
