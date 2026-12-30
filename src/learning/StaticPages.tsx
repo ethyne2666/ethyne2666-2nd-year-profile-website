@@ -1,8 +1,9 @@
 import React, { useEffect } from "react";
-import { posts, studies } from "./catalog";
-import { examples } from "./examples";
+import { posts, studies, UPDATED } from "./catalog";
+import { postBody } from "./markdown";
+import { postDocs, libraryDocs, studyDocs, type DocLink } from "./docs";
 import { EthyneHeader, EthyneFooter } from "./EthyneChrome";
-import { LearningHero, TopicArtwork, LibraryPhoto } from "./TopicArtwork";
+import { LearningHero, TopicArtwork } from "./TopicArtwork";
 
 type Study = (typeof studies)[number];
 type Post = (typeof posts)[number];
@@ -18,6 +19,15 @@ function Ad({ slot }: { slot?: string }) {
     <script dangerouslySetInnerHTML={{ __html: "(window.adsbygoogle=window.adsbygoogle||[]).push({});" }} />
   </aside>;
 }
+function DocLinks({ links }: { links: DocLink[] }) {
+  return <ul className="doc-links" aria-label="Official documentation">{links.map(d => <li key={d.href}>
+    <a href={d.href} rel="noopener" target="_blank"><img src={d.logo} alt="" width="22" height="22" />{d.label}</a></li>)}</ul>;
+}
+function LibraryHero({ title, description, image, alt }: { title: string; description: string; image: string; alt: string }) {
+  return <div className="ethyne-library-hero"><div><p className="ethyne-eyebrow">Engineering library</p>
+    <h1>{title}</h1><p>{description}</p><DocLinks links={libraryDocs} /></div>
+    <img className="hero-illustration" src={image} alt={alt} width="520" height="360" /></div>;
+}
 function StudyCard({ item }: { item: Study }) {
   return <a className="learn-card" href={item.path}>
     <TopicArtwork topic={item.design.slug} compact />
@@ -30,17 +40,17 @@ function PostCard({ item }: { item: Post }) {
     <h3>{item.title}</h3><p>{item.summary}</p><span className="learn-link">Read article →</span></a>;
 }
 export function StudyIndex() {
-  return <Shell active="system-design"><div className="ethyne-library-hero"><div><p className="ethyne-eyebrow">Engineering library</p>
-    <h1>System Design Case Studies</h1>
-    <p>Explore architecture, requirements, capacity calculations, UML classes and trade-offs for familiar products and distributed-system concepts.</p>
-    <a className="ethyne-action" href="#core-concepts">Browse core concepts ↓</a>
-  </div><LibraryPhoto /></div>
+  return <Shell active="system-design">
+    <LibraryHero title="System Design Case Studies" image="/learning-art/system-hero.svg" alt="Illustration of clients, servers and databases connected together"
+      description="Explore architecture, requirements, capacity calculations, UML classes and trade-offs for familiar products and distributed-system concepts." />
     <section id="core-concepts"><h2>Core concepts</h2><div className="learn-grid">{studies.filter(s => s.design.chapter !== undefined).map(s => <StudyCard key={s.path} item={s} />)}</div></section>
-    <section><h2>Real-world case studies</h2><p><a href="/playground">Explore product architectures in the Playground →</a></p></section>
+    <section id="products"><h2>Real-world case studies</h2><div className="learn-grid">{studies.filter(s => s.design.chapter === undefined).map(s => <StudyCard key={s.path} item={s} />)}</div></section>
   </Shell>;
 }
 export function BlogIndex() {
-  return <Shell active="blog"><LearningHero topic="java-collections-guide" label="Engineering library" title="Technical Blog" description="Practical notes on Java, Spring Boot, data structures, databases, deployment and system design." />
+  return <Shell active="blog">
+    <LibraryHero title="Technical Blog" image="/learning-art/blog-hero.svg" alt="Illustration of a laptop showing colourful source code"
+      description="Practical guides with working code on Java, Spring Boot, data structures, databases, deployment and system design." />
     <section id="articles"><h2>Articles and guides</h2><div className="learn-grid">{posts.map(p => <PostCard key={p.path} item={p} />)}</div></section>
     <section><h2>Explore system designs</h2><p><a href="/system-design">Browse architecture case studies →</a></p></section>
   </Shell>;
@@ -131,6 +141,7 @@ export function StudyPage({ item, slot }: { item: Study; slot?: string }) {
       <section id="patterns"><h2>Design patterns and trade-offs</h2>{study.patterns.map(p => <div key={p.name}><h3>{p.name}</h3><p>{p.use}</p><p>Trade-off · {p.tradeoff}</p></div>)}</section>
       <section id="further-reading"><h2>Further reading</h2><p>These are illustrative architectures and schemas. Product internals may differ.</p>
         <p><a href="https://github.com/liquidslr/system-design-notes">System design notes</a>{design.slug === "youtube" && <> · <a href="https://cloud.google.com/architecture/architecture-for-video-on-demand">Video architecture on Google Cloud</a></>}</p>
+        <DocLinks links={studyDocs} />
       </section>
       <section id="related"><h2>Related studies</h2><ul>{studies.filter(s => s.path !== item.path && (s.design.chapter === undefined) === (design.chapter === undefined)).slice(0, 5).map(s => <li key={s.path}><a href={s.path}>{s.design.title} System Design</a></li>)}</ul>
         <p><a href={product ? "/playground" : "/system-design"}>{product ? "All product case studies" : "All core concepts"} →</a></p></section>
@@ -138,28 +149,22 @@ export function StudyPage({ item, slot }: { item: Study; slot?: string }) {
   </Shell>;
 }
 export function BlogPage({ item, slot }: { item: Post; slot?: string }) {
-  const example = examples[item.slug];
+  const { sections, minutes } = postBody(item.slug);
   return <Shell active="blog" document><div className="learn-reading"><Toc area="blog" title={item.title} entries={[
       ["problem", "Problem and overview"],
-      ...(item.slug === "system-design-fundamentals" ? [["infrastructure", "Infrastructure in practice"] as [string, string]] : []),
-      ...item.sections.map((s, i): [string, string] => [`section-${i}`, s.heading]),
-      ...(example ? [["example", example.title] as [string, string]] : []),
+      ...sections.map((s): [string, string] => [s.id, s.heading]),
+      ["documentation", "Official documentation"],
       ["related", "More technical notes"],
     ]} />
       <article><LearningHero topic={item.slug} label={<><a href="/blog">Blog</a> / {item.category}</>} title={item.title} description={item.summary}>
-        <p className="ethyne-byline">Engineering notes by Charan Kumar</p></LearningHero>
-      <section id="problem"><h2>Problem and visual overview</h2><p>{problems[item.slug] ?? item.summary}</p>
-        <figure className="learn-visual"><TopicArtwork topic={item.slug} /><figcaption>Conceptual overview · Follow the guide for implementation details.</figcaption></figure></section>
-        {item.slug === "system-design-fundamentals" && <section id="infrastructure"><h2>Infrastructure in practice</h2>
-          <figure className="ethyne-photo"><img src="/learning-art/server-rack.jpg" alt="Server equipment mounted in a rack" loading="lazy" />
-            <figcaption>Physical server rack · <a href="/image-credits.html">Image credits</a></figcaption></figure></section>}
-        {item.sections.map((s, i) => <React.Fragment key={s.heading}>
-        <section id={`section-${i}`}><h2>{s.heading}</h2><p>{s.text}</p></section>
+        <p className="ethyne-byline">By Charan Kumar · {minutes} min read · Updated <time dateTime={UPDATED}>30 December 2026</time></p></LearningHero>
+      <section id="problem"><h2>Problem and overview</h2><p>{problems[item.slug] ?? item.summary}</p></section>
+      {sections.map((s, i) => <React.Fragment key={s.id}>
+        <section id={s.id}><h2>{s.heading}</h2><div className="prose" dangerouslySetInnerHTML={{ __html: s.html }} /></section>
         {i === 1 && <Ad slot={slot} />}
       </React.Fragment>)}
-        {example && <section id="example"><h2>{example.title}</h2><p>Example · {example.language}</p><pre className="learn-code"><code>{example.code}</code></pre>
-          <p>Reference · <a href={example.reference}>{example.source}</a></p></section>}
-        <section id="related"><h2>More technical notes</h2><ul>{posts.filter(p => p.path !== item.path).slice(0, 5).map(p => <li key={p.path}><a href={p.path}>{p.title}</a></li>)}</ul>
+        <section id="documentation"><h2>Official documentation</h2><p>Check the current reference before using these examples in production.</p><DocLinks links={postDocs[item.slug] ?? []} /></section>
+        <section id="related"><h2>More technical notes</h2><div className="learn-grid">{[...posts.filter(p => p.category === item.category && p.path !== item.path), ...posts.filter(p => p.category !== item.category)].slice(0, 3).map(p => <PostCard key={p.path} item={p} />)}</div>
           <p><a href="/blog">All blog posts →</a> · <a href="/system-design">System designs →</a></p></section>
       </article></div>
   </Shell>;
