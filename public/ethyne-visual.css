@@ -1,0 +1,53 @@
+/* Shared learning-page chrome. All selectors are scoped away from the portfolio. */
+.ethyne-header, .ethyne-footer, .ethyne-hero, .ethyne-library-hero, .ethyne-art {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-sizing: border-box;
+}
+.ethyne-header { background: #fff; border-bottom: 1px solid #dce2ed; color: #17233b; }
+.ethyne-bar, .ethyne-footer-inner { width: min(100% - 2.5rem, 1320px); margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.ethyne-bar { min-height: 72px; }
+.ethyne-brand { display: inline-flex; align-items: center; gap: .65rem; font-weight: 800; font-size: 1.35rem; letter-spacing: -.045em; text-decoration: none; color: #17233b; }
+.ethyne-brand:hover { color: #253b80; }
+.ethyne-nav, .ethyne-footer nav { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.ethyne-nav a, .ethyne-mobile-nav a, .ethyne-footer nav a { color: #37445b; text-decoration: none; font-size: .93rem; font-weight: 650; border-radius: .6rem; padding: .65rem .85rem; }
+.ethyne-nav a:hover, .ethyne-mobile-nav a:hover, .ethyne-footer nav a:hover { background: #edf1fb; color: #253b80; }
+.ethyne-nav a[aria-current="page"], .ethyne-mobile-nav a[aria-current="page"] { background: #e8edff; color: #253b80; }
+.ethyne-mobile-nav { display: none; position: relative; }
+.ethyne-mobile-nav summary { cursor: pointer; padding: .6rem .8rem; border: 1px solid #dce2ed; border-radius: .6rem; font-weight: 650; }
+.ethyne-mobile-nav nav { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 20; background: white; border: 1px solid #dce2ed; border-radius: .8rem; padding: .4rem; display: grid; min-width: 170px; box-shadow: 0 12px 32px #17233b20; }
+.ethyne-footer { background: #fff; border-top: 1px solid #dce2ed; color: #37445b; margin-top: 3rem; }
+.ethyne-footer-inner { padding-block: 1.6rem; flex-wrap: wrap; }
+.ethyne-footer p { margin: .4rem 0 0; font-size: .9rem; }
+.ethyne-footer nav a { padding: .4rem .6rem; }
+.ethyne-hero, .ethyne-library-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: clamp(1rem, 3vw, 3rem); padding: clamp(1.4rem, 3.6vw, 3.2rem); background: #fff; border: 1px solid #dce2ed; border-radius: 1.4rem; margin-bottom: 2.25rem; color: #17233b; }
+.ethyne-hero-copy, .ethyne-library-hero > div { min-width: 0; }
+.ethyne-eyebrow { color: #344e96; font-size: .76rem; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; margin: 0 0 .75rem; }
+.ethyne-eyebrow a { color: inherit; text-decoration: underline; }
+.ethyne-hero h1, .ethyne-library-hero h1 { color: #17233b; font-size: clamp(2rem, 4.1vw, 4rem); font-weight: 780; line-height: 1.08; letter-spacing: -.055em; margin: 0 0 .9rem; overflow-wrap: anywhere; }
+.ethyne-hero-copy > p, .ethyne-library-hero > div > p:not(.ethyne-eyebrow) { color: #40516a; font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.6; max-width: 62ch; margin: .5rem 0; }
+.ethyne-hero-copy .ethyne-byline { font-size: .86rem; color: #526078; margin-top: 1rem; }
+.ethyne-actions { display: flex; flex-wrap: wrap; gap: .9rem; align-items: center; margin-top: 1.2rem; }
+.ethyne-action { display: inline-block; background: #253b80; color: #fff !important; border-radius: .65rem; padding: .7rem 1rem; font-weight: 700; font-size: .9rem; text-decoration: none; margin-top: .8rem; }
+.ethyne-action:hover { background: #172b67; }
+.ethyne-text-link { color: #253b80; font-size: .95rem; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.ethyne-art { position: relative; width: 100%; min-width: 0; border-radius: 1rem; overflow: hidden; isolation: isolate; }
+.ethyne-art > svg { display: block; width: 100%; height: auto; }
+.ethyne-art-logo { display: grid; place-items: center; position: absolute; top: 7%; right: 5%; width: clamp(34px, 4.5vw, 56px); aspect-ratio: 1; background: #fff; border: 1px solid #ffffffb3; border-radius: .75rem; box-shadow: 0 3px 10px #17233b18; }
+.ethyne-art-logo img { width: 70%; height: 70%; object-fit: contain; }
+.ethyne-art-compact { border-radius: .75rem; }
+.ethyne-art-compact .ethyne-art-logo { width: 34px; border-radius: .5rem; }
+.ethyne-photo { margin: 0; min-width: 0; border-radius: 1rem; overflow: hidden; background: #e7ebf4; }
+.ethyne-photo img { width: 100%; height: clamp(180px, 23vw, 320px); object-fit: cover; display: block; }
+.ethyne-photo figcaption { padding: .45rem .8rem; color: #40516a; font-size: .75rem; }
+.ethyne-photo a { color: #253b80; }
+.ethyne-header a:focus-visible, .ethyne-footer a:focus-visible, .ethyne-hero a:focus-visible, .ethyne-mobile-nav summary:focus-visible { outline: 3px solid #4564bd; outline-offset: 3px; }
+@media (max-width: 720px) {
+  .ethyne-nav { display: none; }
+  .ethyne-mobile-nav { display: block; }
+  .ethyne-bar { min-height: 62px; }
+  .ethyne-hero, .ethyne-library-hero { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; border-radius: 1rem; margin-bottom: 1.5rem; }
+  .ethyne-bar, .ethyne-footer-inner { width: min(100% - 1.5rem, 1320px); }
+  .ethyne-footer-inner { align-items: start; flex-direction: column; }
+}
+.ethyne-mobile-nav:not([open]) nav { display: none; }
+.study-card { text-decoration: none; }
