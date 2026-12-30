@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -11,7 +11,7 @@ const server = await createServer({ mode: "production", server: { middlewareMode
 try {
   const { SITE, UPDATED, studies, posts, pagePaths } = await server.ssrLoadModule("/src/learning/catalog.ts");
   const { postBody } = await server.ssrLoadModule("/src/learning/markdown.ts");
-  const { StudyIndex, BlogIndex, StudyPage, BlogPage } = await server.ssrLoadModule("/src/learning/StaticPages.tsx");
+  const { StudyIndex, BlogIndex, StudyPage, BlogPage, LegalPage } = await server.ssrLoadModule("/src/learning/StaticPages.tsx");
   if (new Set(pagePaths).size !== pagePaths.length) throw new Error("Duplicate learning URL");
   const pages = [
     { path: "/system-design", title: "System Design Case Studies", description: "Explore core system design concepts with architecture, capacity estimates, UML and entity models.", component: StudyIndex },
@@ -40,9 +40,9 @@ try {
     const ads = slot && page.article ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4677263162198463" crossorigin="anonymous"></script>' : "";
     const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script src="/theme.js"></script>
 <title>${escape(title)}</title><meta name="description" content="${escape(page.description)}">
-<link rel="canonical" href="${escape(canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="icon" href="/ethyne-mark.png"><link rel="stylesheet" href="/learning-hub.css"><link rel="stylesheet" href="/ethyne-visual.css">
+<link rel="canonical" href="${escape(canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="icon" href="/ethyne-mark.png"><link rel="stylesheet" href="/ethyne-visual.css"><link rel="stylesheet" href="/learning-hub.css">
 <meta property="og:type" content="${page.article ? "article" : "website"}">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(page.description)}">
 <meta property="og:url" content="${escape(canonical)}"><meta property="og:image" content="${SITE}/learning-art/ethyne-social.png">
@@ -53,6 +53,16 @@ ${page.article ? '<script type="module">import { bindReadingNavigation, bindCopy
     const file = path.join("dist", page.path.slice(1) + ".html");
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, html, "utf8");
+  }
+  for (const name of ["privacy", "terms"]) {
+    const source = await readFile(`public/${name}.html`, "utf8");
+    const content = source.match(/<main>([\s\S]*)<\/main>/)[1].replace(/<(nav|footer)>[\s\S]*?<\/\1>/g, "");
+    const title = source.match(/<title>(.*?)<\/title>/)[1];
+    const body = renderToStaticMarkup(React.createElement(LegalPage, { html: content }));
+    await writeFile(`dist/${name}.html`, `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/theme.js"></script>
+<title>${title}</title><link rel="canonical" href="${SITE}/${name}.html"><link rel="stylesheet" href="/ethyne-visual.css"><link rel="stylesheet" href="/learning-hub.css">
+</head><body>${body}</body></html>`, "utf8");
   }
   const urls = ["/", ...pagePaths].map(p => `  <url><loc>${escape(SITE + p)}</loc>${p === "/" ? "" : `<lastmod>${UPDATED}</lastmod>`}</url>`).join("\n");
   await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);

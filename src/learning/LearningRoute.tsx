@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { useTheme } from "./useTheme";
 import NotFound from "../pages/NotFound";
 import { BlogIndex, BlogPage, StudyIndex, StudyPage } from "./StaticPages";
 import { posts, studies } from "./catalog";
 
 export default function LearningRoute({ kind }: { kind: "blog" | "system-design" }) {
+  useTheme();
   const { slug } = useParams();
   const study = kind === "system-design" ? studies.find(s => s.path === "/system-design/" + slug) : undefined;
   const post = kind === "blog" ? posts.find(p => p.slug === slug) : undefined;

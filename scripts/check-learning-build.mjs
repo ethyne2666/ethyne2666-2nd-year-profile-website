@@ -31,4 +31,6 @@ await access("dist/ads.txt");
 await access("dist/robots.txt");
 await access("dist/ethyne-mark.png");
 await access("dist/reading-navigation.js");
+await access("dist/theme.js");
+for (const name of ["privacy", "terms"]) assert.ok((await readFile(`dist/${name}.html`, "utf8")).includes("data-theme-toggle"), `Theme toggle missing: ${name}`);
 console.log(`Validated ${urls.length - 1} static learning URLs, internal links and metadata.`);

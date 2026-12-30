@@ -5,6 +5,7 @@ import JwtPlayground from "./jwt/JwtPlayground";
 import SystemDesignSection from "./systemdesign/SystemDesignSection";
 import "./systemdesign/deep.css";
 import { EthyneHeader, EthyneFooter } from "../learning/EthyneChrome";
+import { useTheme } from "../learning/useTheme";
 import { LearningHero } from "../learning/TopicArtwork";
 
 const TABS = [
@@ -15,6 +16,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 const PlaygroundPage = () => {
+  useTheme();
   const [params, setParams] = useSearchParams();
 
   // opening a shared link like /playground?design=url-shortener lands straight on the System Design tab
