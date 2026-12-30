@@ -47,3 +47,20 @@ export function bindReadingNavigation() {
     if (frame) cancelAnimationFrame(frame);
   };
 }
+
+/** Copy a code block to the clipboard. */
+export function bindCopyButtons() {
+  const copy = async event => {
+    const button = event.target.closest("[data-copy]");
+    if (!button) return;
+    try {
+      await navigator.clipboard.writeText(button.closest(".code-block").querySelector("code").textContent);
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Press Ctrl+C";
+    }
+    setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  };
+  document.addEventListener("click", copy);
+  return () => document.removeEventListener("click", copy);
+}

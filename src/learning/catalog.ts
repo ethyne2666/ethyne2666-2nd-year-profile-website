@@ -7,6 +7,7 @@ import { articles } from "../lib/articles";
 import { learningArticles } from "./content";
 
 export const SITE = "https://charankumar.com";
+export const UPDATED = "2026-12-30";
 export const studyPath = (slug: string) => "/system-design/" + (slug === "zerodha" ? "zerodha-kite" : slug);
 export const studies = [...REAL_WORLD, ...DESIGNS].filter(d => !!DEEP_STUDIES[d.slug]).map(design => ({
   design,

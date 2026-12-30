@@ -9,12 +9,9 @@
 .ethyne-brand { display: inline-flex; align-items: center; gap: .65rem; font-weight: 800; font-size: 1.35rem; letter-spacing: -.045em; text-decoration: none; color: #17233b; }
 .ethyne-brand:hover { color: #253b80; }
 .ethyne-nav, .ethyne-footer nav { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
-.ethyne-nav a, .ethyne-mobile-nav a, .ethyne-footer nav a { color: #37445b; text-decoration: none; font-size: .93rem; font-weight: 650; border-radius: .6rem; padding: .65rem .85rem; }
-.ethyne-nav a:hover, .ethyne-mobile-nav a:hover, .ethyne-footer nav a:hover { background: #edf1fb; color: #253b80; }
-.ethyne-nav a[aria-current="page"], .ethyne-mobile-nav a[aria-current="page"] { background: #e8edff; color: #253b80; }
-.ethyne-mobile-nav { display: none; position: relative; }
-.ethyne-mobile-nav summary { cursor: pointer; padding: .6rem .8rem; border: 1px solid #dce2ed; border-radius: .6rem; font-weight: 650; }
-.ethyne-mobile-nav nav { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 20; background: white; border: 1px solid #dce2ed; border-radius: .8rem; padding: .4rem; display: grid; min-width: 170px; box-shadow: 0 12px 32px #17233b20; }
+.ethyne-nav a, .ethyne-footer nav a { color: #37445b; text-decoration: none; font-size: .93rem; font-weight: 650; border-radius: .6rem; padding: .65rem .85rem; }
+.ethyne-nav a:hover, .ethyne-footer nav a:hover { background: #edf1fb; color: #253b80; }
+.ethyne-nav a[aria-current="page"] { background: #e8edff; color: #253b80; }
 .ethyne-footer { background: #fff; border-top: 1px solid #dce2ed; color: #37445b; margin-top: 3rem; }
 .ethyne-footer-inner { padding-block: 1.6rem; flex-wrap: wrap; }
 .ethyne-footer p { margin: .4rem 0 0; font-size: .9rem; }
@@ -32,24 +29,16 @@
 .ethyne-text-link { color: #253b80; font-size: .95rem; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .ethyne-art { position: relative; width: 100%; min-width: 0; border-radius: 1rem; overflow: hidden; isolation: isolate; }
 .ethyne-art > svg { display: block; width: 100%; height: auto; }
-.ethyne-art-logo { display: grid; place-items: center; position: absolute; top: 7%; right: 5%; width: clamp(34px, 4.5vw, 56px); aspect-ratio: 1; background: #fff; border: 1px solid #ffffffb3; border-radius: .75rem; box-shadow: 0 3px 10px #17233b18; }
-.ethyne-art-logo img { width: 70%; height: 70%; object-fit: contain; }
 .ethyne-art-compact { border-radius: .75rem; }
-.ethyne-art-compact .ethyne-art-logo { width: 34px; border-radius: .5rem; }
-.ethyne-photo { margin: 0; min-width: 0; border-radius: 1rem; overflow: hidden; background: #e7ebf4; }
-.ethyne-photo img { width: 100%; height: clamp(180px, 23vw, 320px); object-fit: cover; display: block; }
-.ethyne-photo figcaption { padding: .45rem .8rem; color: #40516a; font-size: .75rem; }
-.ethyne-photo a { color: #253b80; }
-.ethyne-header a:focus-visible, .ethyne-footer a:focus-visible, .ethyne-hero a:focus-visible, .ethyne-mobile-nav summary:focus-visible { outline: 3px solid #4564bd; outline-offset: 3px; }
+.ethyne-header a:focus-visible, .ethyne-footer a:focus-visible, .ethyne-hero a:focus-visible { outline: 3px solid #4564bd; outline-offset: 3px; }
 @media (max-width: 720px) {
-  .ethyne-nav { display: none; }
-  .ethyne-mobile-nav { display: block; }
-  .ethyne-bar { min-height: 62px; }
+  .ethyne-bar { flex-direction: column; gap: .2rem; padding-block: .5rem; }
+  .ethyne-nav { justify-content: center; gap: 0; }
+  .ethyne-nav a { font-size: .84rem; padding: .35rem .55rem; }
   .ethyne-hero, .ethyne-library-hero { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; border-radius: 1rem; margin-bottom: 1.5rem; }
   .ethyne-bar, .ethyne-footer-inner { width: min(100% - 1.5rem, 1320px); }
   .ethyne-footer-inner { align-items: start; flex-direction: column; }
 }
-.ethyne-mobile-nav:not([open]) nav { display: none; }
 .study-card { text-decoration: none; }
 
 /* Documentation navigation */

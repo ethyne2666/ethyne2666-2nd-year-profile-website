@@ -14,6 +14,8 @@ for (const url of urls) {
   assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `Expected one H1: ${url}`);
   assert.ok(html.includes('name="description"') && html.includes('application/ld+json'), `Metadata missing: ${url}`);
   assert.ok(html.includes('src="/ethyne-mark.png"'), `Ethyne logo missing: ${url}`);
+  assert.ok(!html.includes("image-credits") && !html.includes("<summary>Menu"), `Removed element present: ${url}`);
+  for (const [, asset] of html.matchAll(/(?:src|href)="(\/(?:logos|brand-logos|learning-art)\/[^"]+)"/g)) await access(path.join("dist", asset));
   assert.ok(!html.includes('ETHYNE · VISUAL NOTES'), `Unwanted artwork label: ${url}`);
   if (url.pathname.split("/").length > 2) {
     assert.ok(html.includes('class="learn-sidebar"') && html.includes('bindReadingNavigation'), `Document navigation missing: ${url}`);
