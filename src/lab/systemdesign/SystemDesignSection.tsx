@@ -31,6 +31,8 @@ export default function SystemDesignSection() {
   const show = (d: Design) => setParams({ design: d.slug });
   if (open) return <DesignDetail key={open.slug} design={open} onBack={() => { setParams({}); window.scrollTo({ top: 0 }); }} />;
   return <div className="study-library">
+    <a href="/system-design" className="study-back">Browse standalone system-design articles →</a>
+    <a href="/blog" className="study-back">Technical blog →</a>
     <div className="study-library-tools">
       <div><p className="study-kicker">Study library</p><h2>Explore system designs</h2></div>
       <label className="study-search"><Search size={18} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search case studies" aria-label="Search case studies" /></label>

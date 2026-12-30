@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,12 +7,12 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Lenis from "lenis";
 
 import Index from "./pages/Index";
-import Article from "./pages/Article";
 import NotFound from "./pages/NotFound";
 import PlaygroundPage from "./lab/PlaygroundPage";
 import PageTransition from "./components/PageTransition";
 
 const queryClient = new QueryClient();
+const LearningRoute = lazy(() => import("./learning/LearningRoute"));
 
 const App = () => {
   useEffect(() => {
@@ -48,7 +48,10 @@ const App = () => {
           <PageTransition>
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/blog/:slug" element={<Article />} />
+              <Route path="/blog" element={<Suspense fallback={null}><LearningRoute kind="blog" /></Suspense>} />
+              <Route path="/blog/:slug" element={<Suspense fallback={null}><LearningRoute kind="blog" /></Suspense>} />
+              <Route path="/system-design" element={<Suspense fallback={null}><LearningRoute kind="system-design" /></Suspense>} />
+              <Route path="/system-design/:slug" element={<Suspense fallback={null}><LearningRoute kind="system-design" /></Suspense>} />
               <Route path="/playground" element={<PlaygroundPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

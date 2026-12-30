@@ -2,6 +2,36 @@
 
 A React and TypeScript portfolio for projects, skills, educational videos and technical notes.
 
+## Learning hub and search discovery
+
+The portfolio homepage remains unchanged. The production build additionally generates standalone HTML pages for the learning hub, with readable content present in the initial response.
+
+- [System design library](https://charankumar.com/system-design)
+- [Technical blog](https://charankumar.com/blog)
+- [Zerodha Kite case study](https://charankumar.com/system-design/zerodha-kite)
+- [YouTube case study](https://charankumar.com/system-design/youtube)
+- [Sitemap](https://charankumar.com/sitemap.xml)
+
+The build writes canonical URLs, descriptions, social metadata, structured data and a sitemap. Existing blog URLs and Playground links remain available. The existing rate-limiter overview stays in Playground and is not included in the generated case-study library.
+
+Edit technical articles in `src/learning/content.ts` and examples in `src/learning/examples.ts`. System-design material comes from the existing study models in `src/lab/systemdesign/`. The build script `scripts/generate-learning-pages.mjs` generates the HTML files and sitemap after Vite builds.
+
+Run these checks before merging
+
+```sh
+npm run build
+npx tsc --noEmit -p tsconfig.app.json
+npm run test:learning
+```
+
+In Google Search Console, verify the preferred domain, submit `https://charankumar.com/sitemap.xml`, and inspect individual URLs after deployment. Indexing and ranking are determined by Google. Confirm the www and non-www domain redirect in Vercel and keep it consistent with the canonical domain in `src/learning/catalog.ts`.
+
+### Learning-page ads
+
+Create a responsive display ad unit in your approved AdSense account. After configuring applicable consent messages and reviewing Google's placement policies, set `VITE_ADSENSE_LEARNING_SLOT` to its numeric slot ID in the Vercel environment for the desired deployment. Rebuild to enable labeled ad placements on article pages. With no value, no learning-page ads or ad scripts are emitted. The existing homepage setup and `ads.txt` are unchanged. Ad approval, delivery and earnings are not guaranteed.
+
+Review the Vercel preview before merging, including direct links to both libraries and individual articles, the existing homepage, Playground, policy pages, `ads.txt` and the contact flow. The Vercel route configuration serves generated pages and retains the SPA fallback for existing routes.
+
 - [Live website](https://charankumar.com)
 - [GitHub repository](https://github.com/ethyne2666/ethyne2666-2nd-year-profile-website)
 - [YouTube channel](https://www.youtube.com/@charankumar-c1c/videos)

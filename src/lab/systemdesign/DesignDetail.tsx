@@ -95,6 +95,7 @@ export default function DesignDetail({ design, onBack }: { design: Design; onBac
       <BrandMark slug={design.slug} title={design.title} />
       <div><p className="study-kicker">Architecture case study</p><h2>{design.title}</h2><p>{design.tagline}</p></div>
     </header>
+    {study && <p className="study-back"><a href={`/system-design/${design.slug === "zerodha" ? "zerodha-kite" : design.slug}`}>Open standalone article →</a></p>}
     {study ? <div className="study-document">
       <aside className="study-toc"><span>In this study</span><nav aria-label="Case study sections">
         {sections.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
