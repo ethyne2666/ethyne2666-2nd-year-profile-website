@@ -53,22 +53,27 @@ const symbols: Record<string, typeof Box> = {
   Capacity: Gauge, Input: Upload, Process: Workflow, Output: Play,
 };
 
+/** Abstract cover drawn from the topic name, with the real logo or an icon in the middle. */
 export function TopicArtwork({ topic, compact = false }: { topic: string; compact?: boolean }) {
   const v = visuals[topic] ?? fallback;
   const Center = symbols[v.steps[1]] ?? CircleHelp;
+  const seed = [...topic].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7);
+  const at = (step: number, range: number) => (seed * step) % range;
   return <div className={"ethyne-art" + (compact ? " ethyne-art-compact" : "")} style={{ backgroundColor: v.light, color: v.color }}
-    aria-hidden={compact ? true : undefined} role={compact ? undefined : "img"} aria-label={compact ? undefined : `Conceptual flow: ${v.steps.join(" to ")}`}>
-    <svg viewBox="0 0 500 290" preserveAspectRatio="xMidYMid meet">
-      <circle cx="440" cy="30" r="120" fill="currentColor" opacity=".08" />
-      <circle cx="40" cy="270" r="100" fill="currentColor" opacity=".08" />
-      <rect x="182" y="34" width="136" height="136" rx="34" fill="#fff" />
-      {v.logo ? <image href={v.logo} x="208" y="60" width="84" height="84" />
-        : <Center x={214} y={66} width="72" height="72" strokeWidth="1.5" />}
-      <path d="M110 228H390" stroke="currentColor" strokeWidth="3" strokeDasharray="4 7" />
-      {v.steps.map((step, i) => <g key={step}>
-        <rect x={20 + i * 164} y="204" width="132" height="48" rx="24" fill="#fff" stroke="currentColor" strokeWidth="1.5" />
-        <text x={86 + i * 164} y="234" fill="#1b2740" textAnchor="middle" fontSize="17" fontWeight="700">{step}</text>
-      </g>)}
+    aria-hidden={compact ? true : undefined} role={compact ? undefined : "img"} aria-label={compact ? undefined : `Abstract cover for ${v.steps.join(", ")}`}>
+    <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
+      <circle cx={40 + at(3, 90)} cy={30 + at(5, 60)} r={70 + at(7, 40)} fill="currentColor" opacity=".14" />
+      <circle cx={300 + at(11, 90)} cy={190 + at(13, 60)} r={80 + at(17, 50)} fill="currentColor" opacity=".2" />
+      <path d={`M0 ${150 + at(19, 60)}C90 ${60 + at(23, 90)} 180 ${250 - at(29, 70)} 400 ${60 + at(31, 80)}V260H0Z`} fill="currentColor" opacity=".12" />
+      <g fill="none" stroke="currentColor" opacity=".45" strokeWidth="2">
+        <ellipse cx="200" cy="130" rx="130" ry="58" transform={`rotate(${at(37, 60) - 30} 200 130)`} />
+        <path d={`M${20 + at(41, 40)} ${40 + at(43, 30)}h50m-25-25v50`} />
+        <rect x={310 + at(47, 30)} y={30 + at(53, 30)} width="34" height="34" rx="6" transform={`rotate(${at(59, 45)} 340 60)`} />
+      </g>
+      <g fill="currentColor" opacity=".5">{Array.from({ length: 20 }, (_, i) => <circle key={i} cx={24 + (i % 5) * 14} cy={190 + Math.floor(i / 5) * 14} r="2.2" />)}</g>
+      <rect x="142" y="72" width="116" height="116" rx="30" fill="#fff" />
+      {v.logo ? <image href={v.logo} x="164" y="94" width="72" height="72" />
+        : <Center x={168} y={98} width="64" height="64" strokeWidth="1.6" />}
     </svg>
   </div>;
 }

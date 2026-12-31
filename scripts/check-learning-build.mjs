@@ -32,5 +32,10 @@ await access("dist/robots.txt");
 await access("dist/ethyne-mark.png");
 await access("dist/reading-navigation.js");
 await access("dist/theme.js");
+await access("dist/ui.js");
+for (const url of urls.filter(u => u.pathname !== "/")) {
+  const html = await readFile(path.join("dist", url.pathname.slice(1) + ".html"), "utf8");
+  assert.ok(html.includes("adsbygoogle.js?client=ca-pub-4677263162198463"), `AdSense script missing: ${url}`);
+}
 for (const name of ["privacy", "terms"]) assert.ok((await readFile(`dist/${name}.html`, "utf8")).includes("data-theme-toggle"), `Theme toggle missing: ${name}`);
 console.log(`Validated ${urls.length - 1} static learning URLs, internal links and metadata.`);

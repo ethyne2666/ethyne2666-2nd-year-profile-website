@@ -4,7 +4,7 @@
 html { scroll-behavior: smooth; }
 .ethyne-header, .ethyne-footer, .ethyne-hero, .ethyne-library-hero, .ethyne-art { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; box-sizing: border-box; }
 .ethyne-header *, .ethyne-footer * { box-sizing: border-box; }
-.ethyne-header { position: sticky; top: 0; z-index: 30; background: var(--surface); background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); color: var(--ink); }
+.ethyne-header { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); color: var(--ink); }
 .ethyne-bar { min-height: 64px; max-width: 1600px; margin: auto; padding: 0 1.25rem; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; }
 .ethyne-brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.3rem; letter-spacing: -.04em; text-decoration: none; color: var(--ink); }
 .ethyne-mark { width: 34px; height: 34px; border-radius: .55rem; object-fit: cover; }
@@ -87,3 +87,20 @@ html { scroll-behavior: smooth; }
 :root[data-theme="dark"] .playground-shell .study-graph text { fill: var(--ink); }
 :root[data-theme="dark"] .playground-shell .playground-tab[aria-selected="true"] { color: #fff; }
 :root[data-theme="dark"] .playground-shell .study-caption a { color: var(--accent); }
+
+/* Playground case studies use the same list style as the blog feed */
+.playground-shell .study-cards { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.playground-shell .study-card { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; grid-template-rows: auto auto auto auto; column-gap: 1.5rem; row-gap: .35rem; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 1.4rem 0; }
+.playground-shell .study-card > * { grid-column: 1; }
+.playground-shell .study-card > .ethyne-art { grid-column: 2; grid-row: 1 / -1; align-self: center; aspect-ratio: 4 / 3; }
+.playground-shell .study-card > .ethyne-art > svg { height: 100%; }
+.playground-shell .study-card-top { justify-content: flex-start; }
+.playground-shell .study-card-bottom { border: 0; padding: 0; justify-content: flex-start; gap: 1rem; }
+@media (max-width: 560px) {
+  .playground-shell .study-card { grid-template-columns: minmax(0, 1fr) 5.5rem; column-gap: .9rem; }
+  .playground-shell .study-card > .ethyne-art { aspect-ratio: 1; }
+}
+
+/* Match the Playground to the blog and system design pages */
+.playground-shell { background: var(--surface); color: var(--ink); }
+.playground-shell .playground-tab[aria-selected="true"] { background: #3347a8; color: #fff; }

@@ -14,8 +14,8 @@ try {
   const { StudyIndex, BlogIndex, StudyPage, BlogPage, LegalPage } = await server.ssrLoadModule("/src/learning/StaticPages.tsx");
   if (new Set(pagePaths).size !== pagePaths.length) throw new Error("Duplicate learning URL");
   const pages = [
-    { path: "/system-design", title: "System Design Case Studies", description: "Explore core system design concepts with architecture, capacity estimates, UML and entity models.", component: StudyIndex },
-    { path: "/blog", title: "Technical Blog", description: "Practical engineering articles on Java, Spring Boot, system design, databases and deployment.", component: BlogIndex },
+    { path: "/system-design", title: "System Design Case Studies", description: "Explore core system design concepts with architecture, capacity estimates, UML and entity models.", component: StudyIndex, props: { slot } },
+    { path: "/blog", title: "Technical Blog", description: "Practical engineering articles on Java, Spring Boot, system design, databases and deployment.", component: BlogIndex, props: { slot } },
     ...studies.map(item => ({ path: item.path, title: item.title, description: item.description, component: StudyPage, props: { item, slot }, article: true })),
     ...posts.map(item => ({ path: item.path, title: item.title, description: item.summary, component: BlogPage, props: { item, slot }, article: true, post: item })),
   ];
@@ -37,10 +37,10 @@ try {
     if (faq.length) graph.push({ "@type": "FAQPage", mainEntity: faq.map(f => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })) });
     const schema = { "@context": "https://schema.org", "@graph": graph };
     const body = renderToStaticMarkup(React.createElement(page.component, page.props));
-    const ads = slot && page.article ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4677263162198463" crossorigin="anonymous"></script>' : "";
+    const ads = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4677263162198463" crossorigin="anonymous"></script>';
     const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><script src="/theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1"><script src="/theme.js"></script><script src="/ui.js" defer></script>
 <title>${escape(title)}</title><meta name="description" content="${escape(page.description)}">
 <link rel="canonical" href="${escape(canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="icon" href="/ethyne-mark.png"><link rel="stylesheet" href="/ethyne-visual.css"><link rel="stylesheet" href="/learning-hub.css">
 <meta property="og:type" content="${page.article ? "article" : "website"}">
@@ -60,7 +60,7 @@ ${page.article ? '<script type="module">import { bindReadingNavigation, bindCopy
     const title = source.match(/<title>(.*?)<\/title>/)[1];
     const body = renderToStaticMarkup(React.createElement(LegalPage, { html: content }));
     await writeFile(`dist/${name}.html`, `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/theme.js"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/theme.js"></script><script src="/ui.js" defer></script>
 <title>${title}</title><link rel="canonical" href="${SITE}/${name}.html"><link rel="stylesheet" href="/ethyne-visual.css"><link rel="stylesheet" href="/learning-hub.css">
 </head><body>${body}</body></html>`, "utf8");
   }
