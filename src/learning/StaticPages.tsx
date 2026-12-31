@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { posts, studies, UPDATED } from "./catalog";
+import { BookOpen, Boxes, Braces, Cloud, Database, FileCode2, LayoutGrid, Layers, Network, PanelLeft, PanelRight, Search, Server, Atom } from "lucide-react";
 import { postBody } from "./markdown";
 import { overviews } from "./overviews";
 import { postDocs, libraryDocs, studyDocs, type DocLink } from "./docs";
@@ -9,9 +10,6 @@ import { LearningHero, TopicArtwork } from "./TopicArtwork";
 type Study = (typeof studies)[number];
 type Post = (typeof posts)[number];
 
-function Shell({ children, active, document = false }: { children: React.ReactNode; active: "blog" | "system-design" | "playground"; document?: boolean }) {
-  return <><EthyneHeader active={active} /><main className={document ? "learn-doc-main" : "learn-frame learn-main"}>{children}</main><EthyneFooter /></>;
-}
 function Ad({ slot }: { slot?: string }) {
   if (!slot || !/^\d+$/.test(slot)) return null;
   return <aside className="learn-ad" aria-label="Advertisement">
@@ -24,37 +22,73 @@ function DocLinks({ links }: { links: DocLink[] }) {
   return <ul className="doc-links" aria-label="Official documentation">{links.map(d => <li key={d.href}>
     <a href={d.href} rel="noopener" target="_blank"><img src={d.logo} alt="" width="22" height="22" />{d.label}</a></li>)}</ul>;
 }
-function LibraryHero({ title, description, image, alt }: { title: string; description: string; image: string; alt: string }) {
-  return <div className="ethyne-library-hero"><div><p className="ethyne-eyebrow">Engineering library</p>
-    <h1>{title}</h1><p>{description}</p><DocLinks links={libraryDocs} /></div>
-    <img className="hero-illustration" src={image} alt={alt} width="520" height="360" /></div>;
+const icons: Record<string, typeof Boxes> = { Java: Braces, "Spring Boot": Server, DevOps: Boxes, DSA: Layers, "System design": Network, Deployment: Cloud, Databases: Database, React: Atom, CSS: FileCode2, "Core concepts": Layers, "Product case studies": Boxes };
+
+type Entry = { path: string; art: string; category: string; title: string; summary: string; meta: string };
+const postEntry = (p: Post): Entry => ({ path: p.path, art: p.slug, category: p.category, title: p.title, summary: p.summary, meta: `${postBody(p.slug).minutes} min read · 30 Dec 2026` });
+const studyEntry = (s: Study): Entry => ({ path: s.path, art: s.design.slug, category: s.design.chapter === undefined ? "Product case studies" : "Core concepts", title: `${s.design.title} System Design`, summary: s.design.tagline, meta: `${s.study.models.length} domain classes · Case study` });
+
+function Story({ entry }: { entry: Entry }) {
+  const Icon = icons[entry.category] ?? BookOpen;
+  return <li data-item data-category={entry.category} data-text={`${entry.title} ${entry.summary} ${entry.category}`.toLowerCase()}>
+    <a className="story" href={entry.path}>
+      <div className="story-copy">
+        <span className="story-kicker"><Icon size={15} />{entry.category}<i>by Charan Kumar</i></span>
+        <h2>{entry.title}</h2><p>{entry.summary}</p><span className="story-meta">{entry.meta}</span>
+      </div>
+      <TopicArtwork topic={entry.art} compact />
+    </a>
+  </li>;
 }
-function StudyCard({ item }: { item: Study }) {
-  return <a className="learn-card" href={item.path}>
-    <TopicArtwork topic={item.design.slug} compact />
-    <span className="learn-label">{item.design.chapter === undefined ? "Product study" : "Core concept"}</span>
-    <h3>{item.design.title} System Design</h3><p>{item.design.tagline}</p><span className="learn-link">Read case study →</span>
-  </a>;
+function Toolbar({ right }: { right?: boolean }) {
+  return <div className="doc-tools">
+    <button type="button" data-panel-toggle="left" title="Show or hide the left sidebar"><PanelLeft size={17} /><span>Sidebar</span></button>
+    {right && <button type="button" data-panel-toggle="right" title="Show or hide the right sidebar"><span>Details</span><PanelRight size={17} /></button>}
+  </div>;
 }
-function PostCard({ item }: { item: Post }) {
-  return <a className="learn-card" href={item.path}><TopicArtwork topic={item.slug} compact /><span className="learn-label">{item.category}</span>
-    <h3>{item.title}</h3><p>{item.summary}</p><span className="learn-link">Read article →</span></a>;
+function Feed({ area, title, description, entries, picks, slot }: { area: "blog" | "system-design"; title: string; description: string; entries: Entry[]; picks: Entry[]; slot?: string }) {
+  const categories = [...new Set(entries.map(e => e.category))];
+  const chip = (value: string, label: string, Icon: typeof Boxes, count: number) =>
+    <button key={value} type="button" data-filter={value} aria-pressed={value === "all"}><Icon size={16} />{label}<small>{count}</small></button>;
+  const topics = <><p className="doc-label">Topics</p><div className="topic-list">{chip("all", "Everything", LayoutGrid, entries.length)}
+    {categories.map(c => chip(c, c, icons[c] ?? BookOpen, entries.filter(e => e.category === c).length))}</div>
+    <p className="doc-label">Official docs</p><DocLinks links={area === "blog" ? libraryDocs : studyDocs} /></>;
+  return <Shell active={area}><div className="learn-reading">
+    <aside className="learn-sidebar">
+      <div className="doc-panel" data-lenis-prevent>{topics}</div>
+      <details className="doc-mobile"><summary>Browse topics</summary><div className="doc-panel" data-lenis-prevent>{topics}</div></details>
+    </aside>
+    <div className="doc-main">
+      <Toolbar right />
+      <div className="feed">
+        <h1>{title}</h1><p className="feed-intro">{description}</p>
+        <label className="feed-search"><Search size={18} /><input type="search" data-search placeholder="Search by title or topic" aria-label="Search" /></label>
+        <ul className="stories">{entries.map(e => <Story key={e.path} entry={e} />)}</ul>
+        <p data-empty hidden>No matches. Try another word or choose Everything.</p>
+        <Ad slot={slot} />
+      </div>
+    </div>
+    <div className="doc-rail"><div className="doc-panel" data-lenis-prevent>
+      <p className="doc-label">Start here</p>
+      <ul className="picks">{picks.map(p => <li key={p.path}><a href={p.path}><TopicArtwork topic={p.art} compact /><span>{p.title.split(":")[0]}</span></a></li>)}</ul>
+      <div className="rail-card"><img src={area === "blog" ? "/learning-art/blog-hero.svg" : "/learning-art/system-hero.svg"} alt="" width="520" height="360" />
+        <p>{area === "blog" ? "See these ideas applied to full architectures." : "Read the building blocks behind these designs."}</p>
+        <a href={area === "blog" ? "/system-design" : "/blog"}>{area === "blog" ? "System designs →" : "Technical blog →"}</a></div>
+    </div></div>
+  </div></Shell>;
 }
-export function StudyIndex() {
-  return <Shell active="system-design">
-    <LibraryHero title="System Design Case Studies" image="/learning-art/system-hero.svg" alt="Illustration of clients, servers and databases connected together"
-      description="Explore architecture, requirements, capacity calculations, UML classes and trade-offs for familiar products and distributed-system concepts." />
-    <section id="core-concepts"><h2>Core concepts</h2><div className="learn-grid">{studies.filter(s => s.design.chapter !== undefined).map(s => <StudyCard key={s.path} item={s} />)}</div></section>
-    <section id="products"><h2>Real-world case studies</h2><div className="learn-grid">{studies.filter(s => s.design.chapter === undefined).map(s => <StudyCard key={s.path} item={s} />)}</div></section>
-  </Shell>;
+export function StudyIndex({ slot }: { slot?: string }) {
+  const entries = studies.map(studyEntry).sort((a, b) => a.category.localeCompare(b.category));
+  const picks = ["url-shortener", "youtube", "chat-system"].map(slug => entries.find(e => e.art === slug)!);
+  return <Feed area="system-design" title="System Design Case Studies" description="Requirements, capacity estimates, architecture, UML classes and trade-offs." entries={entries} picks={picks} slot={slot} />;
 }
-export function BlogIndex() {
-  return <Shell active="blog">
-    <LibraryHero title="Technical Blog" image="/learning-art/blog-hero.svg" alt="Illustration of a laptop showing colourful source code"
-      description="Practical guides with working code on Java, Spring Boot, data structures, databases, deployment and system design." />
-    <section id="articles"><h2>Articles and guides</h2><div className="learn-grid">{posts.map(p => <PostCard key={p.path} item={p} />)}</div></section>
-    <section><h2>Explore system designs</h2><p><a href="/system-design">Browse architecture case studies →</a></p></section>
-  </Shell>;
+export function BlogIndex({ slot }: { slot?: string }) {
+  const entries = posts.map(postEntry);
+  const picks = ["system-design-fundamentals", "spring-boot-microservices", "docker-for-beginners"].map(slug => entries.find(e => e.art === slug)!);
+  return <Feed area="blog" title="Technical Blog" description="Practical guides with working code on Java, Spring Boot, databases and deployment." entries={entries} picks={picks} slot={slot} />;
+}
+function Shell({ children, active }: { children: React.ReactNode; active: "blog" | "system-design" | "playground" }) {
+  return <><EthyneHeader active={active} /><main className="learn-doc-main">{children}</main><EthyneFooter /></>;
 }
 type Group = { title: string; items: [string, string][] };
 function groups(area: "blog" | "system-design"): Group[] {
@@ -84,7 +118,7 @@ function DocLayout({ area, current, entries, children }: { area: "blog" | "syste
       <div className="doc-panel" data-lenis-prevent>{tree}</div>
       <details className="doc-mobile"><summary>Browse guides and sections</summary><div className="doc-panel" data-lenis-prevent><div className="doc-inline-toc">{toc}</div>{tree}</div></details>
     </aside>
-    <article>{children}<Pager area={area} current={current} /></article>
+    <div className="doc-main"><Toolbar right /><article>{children}<Pager area={area} current={current} /></article></div>
     <div className="doc-rail"><div className="doc-panel" data-lenis-prevent>{toc}</div></div>
   </div>;
 }
@@ -120,7 +154,7 @@ export function StudyPage({ item, slot }: { item: Study; slot?: string }) {
   const { study, design, requirements } = item;
   const entries: [string, string][] = [["requirements", "Requirements"], ["capacity", "Capacity planning"], ["architecture", "Architecture"], ["classes", "UML associations"], ["entities", "Entity catalog"], ["interfaces", "Interfaces"], ["patterns", "Design patterns"], ["further-reading", "Further reading"], ["related", "Related studies"]];
   const product = design.chapter === undefined;
-  return <Shell active={product ? "playground" : "system-design"} document><DocLayout area="system-design" current={item.path} entries={entries}>
+  return <Shell active={product ? "playground" : "system-design"}><DocLayout area="system-design" current={item.path} entries={entries}>
       <LearningHero topic={design.slug} label={<><a href={product ? "/playground" : "/system-design"}>{product ? "Playground" : "System designs"}</a> / Case study</>} title={item.title} description={item.description}>
         <p className="ethyne-byline">Engineering notes by Charan Kumar</p></LearningHero>
       <section id="requirements"><h2>Requirements</h2><h3>Functional</h3>
@@ -161,7 +195,7 @@ export function StudyPage({ item, slot }: { item: Study; slot?: string }) {
 export function BlogPage({ item, slot }: { item: Post; slot?: string }) {
   const { sections, minutes } = postBody(item.slug);
   const intro = overviews[item.slug];
-  return <Shell active="blog" document><DocLayout area="blog" current={item.path} entries={[
+  return <Shell active="blog"><DocLayout area="blog" current={item.path} entries={[
       ["overview", "Overview"],
       ...sections.map((s): [string, string] => [s.id, s.heading]),
       ["documentation", "Official documentation"],
@@ -175,7 +209,7 @@ export function BlogPage({ item, slot }: { item: Post; slot?: string }) {
         {i === 1 && <Ad slot={slot} />}
       </React.Fragment>)}
         <section id="documentation"><h2>Official documentation</h2><p>Check the current reference before using these examples in production.</p><DocLinks links={postDocs[item.slug] ?? []} /></section>
-        <section id="related"><h2>More technical notes</h2><div className="learn-grid">{[...posts.filter(p => p.category === item.category && p.path !== item.path), ...posts.filter(p => p.category !== item.category)].slice(0, 3).map(p => <PostCard key={p.path} item={p} />)}</div>
+        <section id="related"><h2>More technical notes</h2><ul className="stories">{[...posts.filter(p => p.category === item.category && p.path !== item.path), ...posts.filter(p => p.category !== item.category)].slice(0, 3).map(p => <Story key={p.path} entry={postEntry(p)} />)}</ul>
           <p><a href="/blog">All blog posts →</a> · <a href="/system-design">System designs →</a></p></section>
     </DocLayout>
   </Shell>;
